@@ -103,24 +103,31 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .btn.icon{width:32px;padding:0;justify-content:center}
 .btn svg{width:15px;height:15px;flex:0 0 auto}
 
-.body{flex:1;display:flex;min-height:0;position:relative}
+.body{flex:1;display:flex;min-height:0;position:relative;direction:ltr}
+.topbar{direction:ltr}
+.tb-left{direction:ltr}
+.tb-right{direction:rtl}
+.btn,.rail,.inspector,.logpanel,.modal,.empty-card,.canvas-area,.toasts,.overlay{direction:rtl}
+.tb-divider{width:1px;height:22px;background:var(--line2);margin:0 6px}
 
 /* ===== Left rail (nodes palette) ===== */
 .rail{
-  width:74px;flex:0 0 74px;background:linear-gradient(180deg,#0c0c13,#09090f);
+  width:60px;flex:0 0 60px;background:linear-gradient(180deg,#0c0c13,#09090f);
   border-inline-start:1px solid var(--line);display:flex;flex-direction:column;align-items:center;
   padding:10px 0;gap:4px;overflow-y:auto;overflow-x:hidden;z-index:20;
 }
 .rail::-webkit-scrollbar{width:0}
 .rail-group{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+.rail-vert{writing-mode:vertical-rl;text-orientation:mixed;font-size:9px;letter-spacing:3px;color:#5f5f78;font-weight:700;padding:8px 0 10px;border-bottom:1px solid var(--line);width:100%;text-align:center}
+.rail-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--line);width:100%}
 .rail-group+.rail-group{border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
 .rail-title{font-size:9.5px;color:#5f5f78;letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px;font-weight:700}
 .rail-btn{
-  width:52px;height:48px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:42px;height:40px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   color:var(--txt2);border:1px solid transparent;transition:.14s;position:relative;
 }
-.rail-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.14s}
-.rail-btn span{font-size:9px;color:var(--muted);font-weight:600}
+.rail-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.14s}
+.rail-btn span{display:none}
 .rail-btn:hover{background:#15151f;border-color:var(--line);color:#fff}
 .rail-btn:hover span{color:var(--txt2)}
 .rail-btn:hover svg{stroke:var(--c,#a855f7);filter:drop-shadow(0 0 6px var(--c,#a855f7))}
@@ -189,9 +196,9 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .port::after{content:"";position:absolute;inset:3px;border-radius:50%;background:color-mix(in srgb,var(--c) 70%,transparent);opacity:0;transition:.14s}
 .port:hover{transform:scale(1.35);border-color:var(--c);box-shadow:0 0 12px var(--c)}
 .port:hover::after{opacity:1}
-.port.in{right:35px}
-.port.out{left:35px}
-.port.out.p2{top:55px;left:35px}
+.port.in{left:35px;right:auto}
+.port.out{right:35px;left:auto}
+.port.out.p2{top:55px;right:35px;left:auto}
 .node .port-tag{position:absolute;font-size:9px;color:var(--muted);white-space:nowrap;top:20px;left:-26px;opacity:0;transition:.15s;pointer-events:none}
 .node:hover .port-tag{opacity:1}
 .node.ghost{opacity:.35}
@@ -415,47 +422,74 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
   .brand-name{display:block}
 }
 
+/* ===== reference-matched chrome ===== */
+.switch{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .track{width:34px;height:19px;border-radius:99px;background:#262633;position:relative;transition:.16s;display:block}
+.switch .knob{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#7c7c93;transition:.16s}
+.switch input:checked + .track{background:rgba(16,185,129,.35);box-shadow:inset 0 0 0 1px rgba(16,185,129,.5)}
+.switch input:checked + .track .knob{right:17px;background:#34d399}
+.switch em{font-style:normal;font-size:11px;color:var(--muted)}
+.btn.share{height:32px}
+.back-btn{position:absolute;top:12px;left:12px;z-index:12;width:30px;height:30px;padding:0;justify-content:center;background:rgba(16,16,24,.9);border:1px solid var(--line)}
+.back-btn svg{width:15px;height:15px}
+.insp-foot .btn.exec{
+  width:100%;justify-content:center;height:38px;font-weight:700;
+  background:linear-gradient(180deg,#a855f7,#7c3aed);border:1px solid #c4b5fd55;color:#fff;
+  box-shadow:0 12px 28px -14px rgba(168,85,247,.95),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.insp-foot .btn.exec:hover{filter:brightness(1.08)}
+.insp-foot .btn.exec.running{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fda4af55}
+.sec{margin-bottom:15px}
+.sec>h4{margin:0 0 7px;font-size:10.5px;letter-spacing:.7px;color:#8b8b9e;font-weight:700}
+.insp-actions{display:flex;gap:4px;margin-inline-start:auto}
+.insp-actions .btn{width:26px;height:26px;padding:0;justify-content:center;border-color:transparent;background:transparent;color:var(--muted)}
+.insp-actions .btn:hover{background:#1c1c27;color:#fff;border-color:var(--line)}
+.node .label .n1{color:#9a9ab0;font-weight:500}
+.node .label .n2{color:#ececf4;font-weight:600;font-size:12px}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="tb-side">
+    <div class="tb-side tb-left">
       <div class="brand">
         <div class="brand-mark">KF</div>
         <div class="brand-name">KIRA<b>Flow</b></div>
       </div>
       <div class="tabs" id="mainTabs">
+        <button class="tab" data-tab="projects">المشاريع</button>
         <button class="tab active" data-tab="canvas">الكانفاس</button>
         <button class="tab" data-tab="runs">التنفيذ<span class="dot" id="tabDot" style="display:none"></span></button>
       </div>
+      <div class="tb-divider"></div>
       <div class="wf-title" id="wfTitleBtn" title="تغيير اسم الـworkflow">
         <span id="wfTitleText">workflow جديد</span>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
       </div>
       <div class="wf-meta" id="wfMeta"></div>
     </div>
-    <div class="tb-side">
-      <button class="btn ghost" id="btnWorkflows" title="المشاريع">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        المشاريع
-      </button>
-      <button class="btn ghost" id="btnTemplates" title="القوالب الجاهزة">
+    <div class="tb-side tb-right">
+      <button class="btn ghost icon" id="btnTemplates" title="القوالب الجاهزة">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-        قوالب
       </button>
-      <button class="btn ghost" id="btnImport" title="استيراد workflow من JSON">
+      <button class="btn ghost icon" id="btnImport" title="استيراد workflow من JSON">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
-        استيراد
       </button>
-      <button class="btn ghost" id="btnExport" title="تصدير الـworkflow كـJSON">
+      <button class="btn ghost icon" id="btnExport" title="تصدير الـworkflow كـJSON">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M4 19h16"/></svg>
-        تصدير
       </button>
       <button class="btn ghost icon" id="btnHelp" title="اختصارات ومساعدة">؟</button>
-      <button class="btn primary" id="btnRun">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        تشغيل
+      <div class="tb-divider"></div>
+      <label class="switch" id="activeWrap" title="تفعيل الـworkflow">
+        <input type="checkbox" id="wfActive" checked>
+        <span class="track"><span class="knob"></span></span>
+        <em id="activeLabel">مفعّل</em>
+      </label>
+      <button class="btn share" id="btnShare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V3"/><path d="M8 7l4-4 4 4"/></svg>
+        مشاركة
       </button>
     </div>
   </header>
@@ -471,6 +505,10 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
         </div>
       </div>
 
+      <button class="btn back-btn" id="btnBack" title="احتواء الكل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+
       <div class="run-status" id="runStatus"><div class="spinner"></div><span id="runStatusText">جاري التنفيذ…</span></div>
 
       <div class="empty" id="emptyState">
@@ -478,10 +516,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
           <h2>ابدأ أتمتة في المتصفح</h2>
           <p>اسحب عقدة من الشريط، وصّلها بأسهم، واضغط تشغيل. كل شيء يشتغل فعلياً هنا في المتصفح — بدون سيرفر ولا مفاتيح.</p>
           <div class="row">
-            <button class="btn primary" id="emptyTemplates">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              ابدأ من قالب
-            </button>
+            <button class="btn primary" id="emptyTemplates">ابدأ من قالب</button>
             <button class="btn" id="emptyTrigger">أضف مُشغّل</button>
           </div>
         </div>
@@ -495,18 +530,13 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M20 9V5a1 1 0 0 0-1-1h-4"/><path d="M4 15v4a1 1 0 0 0 1 1h4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
         </button>
       </div>
-
-      <button class="run-fab" id="runFab">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <span id="runFabText">تشغيل الـworkflow</span>
-      </button>
     </main>
 
     <aside class="inspector" id="inspector">
       <div class="insp-head" id="inspHead"></div>
       <div class="insp-tabs" id="inspTabs">
         <button class="insp-tab active" data-itab="settings">الإعدادات</button>
-        <button class="insp-tab" data-itab="output">ناتج JSON</button>
+        <button class="insp-tab" data-itab="output">المعاملات</button>
       </div>
       <div class="insp-body" id="inspBody"></div>
       <div class="insp-foot" id="inspFoot"></div>
@@ -530,7 +560,6 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 <div class="toasts" id="toasts"></div>
 
-<!-- Templates modal -->
 <div class="overlay" id="ovTemplates">
   <div class="modal">
     <div class="modal-head">
@@ -541,7 +570,6 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
   </div>
 </div>
 
-<!-- Workflows modal -->
 <div class="overlay" id="ovWorkflows">
   <div class="modal">
     <div class="modal-head">
@@ -557,7 +585,6 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
   </div>
 </div>
 
-<!-- Help modal -->
 <div class="overlay" id="ovHelp">
   <div class="modal">
     <div class="modal-head">
@@ -565,7 +592,7 @@ input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
       <button class="btn ghost icon" data-close="ovHelp">✕</button>
     </div>
     <div class="modal-body">
-      <div class="shortcut-row"><span>إضافة عقدة</span><span>اضغط على أيقونة من الشريط</span></div>
+      <div class="shortcut-row"><span>إضافة عقدة</span><span>اضغط على أيقونة من شريط العُقد</span></div>
       <div class="shortcut-row"><span>توصيل عُقدتين</span><span>اسحب من نقطة الخروج ● إلى نقطة الدخول ●</span></div>
       <div class="shortcut-row"><span>تحريك الكانفاس</span><span>اسحب الخلفية</span></div>
       <div class="shortcut-row"><span>تكبير/تصغير</span><span>عجلة الماوس أو أزرار التكبير</span></div>
@@ -802,27 +829,36 @@ function duplicateNode(id) {
 
 /* ===== geometry ===== */
 const NODE_W = 150, TILE_X = 41, TILE_CY = 34, TILE_H = 68;
-function inPos(n) { return { x: n.x + NODE_W - 41, y: n.y + TILE_CY }; }
+function inPos(n) { return { x: n.x + TILE_X, y: n.y + TILE_CY }; }
 function outPos(n, port) {
-  return { x: n.x + TILE_X, y: n.y + TILE_CY + (port ? 28 : 0) };
+  return { x: n.x + NODE_W - 41, y: n.y + TILE_CY + (port ? 28 : 0) };
 }
 function edgePath(a, b) {
   const dx = Math.max(50, Math.min(190, Math.abs(a.x - b.x) * 0.55));
-  return `M ${a.x} ${a.y} C ${a.x - dx} ${a.y}, ${b.x + dx} ${b.y}, ${b.x} ${b.y}`;
+  return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
 }
 
 /* ===== rendering ===== */
 function renderRail() {
   const rail = $('#rail');
-  rail.innerHTML = GROUPS.map((g) => `
+  const groups = [
+    { title: 'الأساسية', types: ['trigger', 'filter', 'code'] },
+    { title: 'المعالجة', types: ['set', 'condition', 'loop', 'delay'] },
+    { title: 'الاتصال', types: ['http', 'notification'] }
+  ];
+  const gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+  rail.innerHTML = '<div class="rail-vert">العُقد</div>' + groups.map((g) => `
     <div class="rail-group">
       <div class="rail-title">${esc(g.title)}</div>
       ${g.types.map((t) => `
         <button class="rail-btn" data-add="${t}" title="${esc(TYPES[t].label + ' — ' + TYPES[t].en)}" style="--c:${TYPES[t].color}">
-          <svg viewBox="0 0 24 24">${ICON[t]}</svg>
-          <span>${esc(TYPES[t].label)}</span>
+          <svg viewBox="0 0 24 24">${ICON[t]}</svg><span>${esc(TYPES[t].label)}</span>
         </button>`).join('')}
-    </div>`).join('');
+    </div>`).join('') + `
+    <div class="rail-bottom">
+      <button class="rail-btn" id="railTemplates" title="القوالب الجاهزة"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+      <button class="rail-btn" id="railHelp" title="مساعدة واختصارات"><svg viewBox="0 0 24 24">${gear}</svg></button>
+    </div>`;
 }
 
 function nodeHTML(n) {
@@ -838,8 +874,8 @@ function nodeHTML(n) {
       <div class="port out" data-port="out" data-p="0" title="${esc((t.outsLabel && t.outsLabel[0]) || 'خرج')}"></div>
       ${outs > 1 ? `<div class="port out p2" data-port="out" data-p="1" title="${esc(t.outsLabel[1] || 'خرج 2')}"></div>` : ''}
       <div class="label">
-        <span class="n1">${esc(nodeName(n))}</span>
-        <span class="n2">${esc(t.en)}</span>
+        <span class="n1">${esc(t.label)}:</span>
+        <span class="n2">${esc(nodeName(n))}</span>
       </div>
     </div>`;
 }
@@ -1039,9 +1075,10 @@ function renderInspector() {
   const foot = $('#inspFoot');
   const node = state.sel ? getNode(state.sel) : null;
 
+  foot.innerHTML = `<button class="btn exec ${state.activeRun ? 'running' : ''}" id="execBtn">${state.activeRun ? 'إيقاف التنفيذ ■' : 'تشغيل الـworkflow ▶'}</button>`;
+
   if (!node) {
-    head.innerHTML = '';
-    foot.innerHTML = '';
+    head.innerHTML = '<div class="insp-top" style="--c:#8b5cf6"><div class="insp-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div class="insp-name"><div class="insp-title" style="font-weight:700;font-size:13.5px;padding:3px 0">إعدادات العقدة</div><div class="insp-type">اختار عقدة من الكانفاس</div></div></div>';
     body.innerHTML = `<div class="insp-empty"><div>
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
       <div>اختار عقدة من الكانفاس<br>لتعديل إعداداتها ومشاهدة ناتجها</div>
@@ -1058,29 +1095,35 @@ function renderInspector() {
     <div class="insp-top" style="--c:${t.color}">
       <div class="insp-icon"><svg viewBox="0 0 24 24">${ICON[node.type] || ''}</svg></div>
       <div class="insp-name">
-        <input id="nodeNameInput" value="${esc(node.name)}" spellcheck="false">
-        <div class="insp-type">${esc(t.en)} ${stChip}</div>
+        <div class="insp-title" style="font-weight:700;font-size:13.5px;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(node.name)}</div>
+        <div class="insp-type">${esc(t.label)} · ${esc(t.en)} ${stChip}</div>
+      </div>
+      <div class="insp-actions">
+        <button class="btn" id="inspRunFrom" title="تشغيل من هنا">▶</button>
+        <button class="btn" id="inspDup" title="تكرار">⧉</button>
+        <button class="btn danger" id="inspDel" title="حذف">✕</button>
       </div>
     </div>`;
 
-  const hookBtn = (node.type === 'trigger' && node.params.mode === 'webhook')
-    ? '<button class="btn" id="inspHook" title="رابط يشغّل الـworkflow بالبيانات المرسلة">🔗 رابط التشغيل</button>' : '';
   if (state.inspTab === 'settings') {
-    body.innerHTML = renderFields(node, t);
-    foot.innerHTML = `
-      ${hookBtn}
-      <button class="btn" id="inspRunFrom">▶ تشغيل من هنا</button>
-      <button class="btn" id="inspDup">تكرار</button>
-      <button class="btn danger" id="inspDel">حذف</button>`;
-  } else {
-    const out = st ? (st.status === 'error' ? st.error : st.output) : null;
     body.innerHTML = `
-      <div class="field">
-        <label>آخر ناتج <span class="hint">${st ? new Date(st.at).toLocaleTimeString('ar-EG') : ''}</span></label>
-        ${st ? `<div class="json-view">${out == null ? 'لا يوجد ناتج' : highlightJSON(out)}</div>` : `<div class="insp-empty" style="height:auto;padding:26px 10px">العقدة لسه ما اشتغلتش.<br>شغّل الـworkflow الأول.</div>`}
+      <div class="sec"><h4>الاسم</h4>
+        <input id="nodeNameInput" value="${esc(node.name)}" spellcheck="false"
+          style="width:100%;background:#0a0a12;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px">
       </div>
-      ${st && st.input != null ? `<div class="field"><label>الدخل</label><div class="json-view">${highlightJSON(st.input)}</div></div>` : ''}`;
-    foot.innerHTML = `${hookBtn}<button class="btn" id="inspRunFrom">▶ تشغيل من هنا</button><button class="btn" id="inspDup">تكرار</button><button class="btn danger" id="inspDel">حذف</button>`;
+      <div class="sec"><h4>المعاملات</h4>${renderFields(node, t)}</div>
+      <div class="sec"><h4>ناتج JSON</h4>
+        ${st ? `<div class="json-view" style="max-height:230px">${st.status === 'error' ? esc(st.error) : (st.output == null ? 'لا يوجد ناتج' : highlightJSON(st.output))}</div>`
+      : `<div class="json-view" style="color:#5f5f78">لم تُنفَّذ بعد — شغّل الـworkflow الأول</div>`}
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <div class="sec"><h4>معاملات العقدة (JSON)</h4>
+        <div class="json-view" style="max-height:60vh">${highlightJSON(node.params)}</div>
+      </div>
+      <div class="sec"><h4>آخر دخل</h4>
+        <div class="json-view" style="max-height:180px">${st ? highlightJSON(st.input) : '—'}</div>
+      </div>`;
   }
 }
 
@@ -1423,7 +1466,7 @@ function loadTemplate(id) {
   const wf = current();
   if (!wf) return;
   wf.nodes = tpl.nodes.map((n) => ({
-    id: uid(n.type[0]), type: n.type, name: n.name, x: n.x, y: n.y, params: JSON.parse(JSON.stringify(n.params))
+    id: uid(n.type[0]), type: n.type, name: n.name, x: 1320 - n.x, y: n.y, params: JSON.parse(JSON.stringify(n.params))
   }));
   // rebuild edges by index order used in the template definition
   wf.edges = [];
@@ -1473,12 +1516,19 @@ function renderWorkflows() {
   };
 }
 
+function syncActiveToggle() {
+  const wf = current();
+  const box = $('#wfActive');
+  if (box && wf) { box.checked = wf.active !== false; $('#activeLabel').textContent = wf.active !== false ? 'مفعّل' : 'موقوف'; }
+}
+
 function switchWorkflow(id) {
   state.db.currentId = id;
   state.sel = null; state.selEdge = null;
   state.runs = [];
   renderLog();
   renderAll();
+  syncActiveToggle();
   zoomFit();
   saveNow();
   syncTimers();
@@ -1944,13 +1994,12 @@ function clearNodeStates() {
 }
 
 function setRunning(on) {
-  const fab = $('#runFab');
-  const btn = $('#btnRun');
+  const b = $('#execBtn');
+  if (b) {
+    b.classList.toggle('running', on);
+    b.textContent = on ? 'إيقاف التنفيذ ■' : 'تشغيل الـworkflow ▶';
+  }
   const st = $('#runStatus');
-  fab.classList.toggle('running', on);
-  $('#runFabText').textContent = on ? 'إيقاف التنفيذ' : 'تشغيل الـworkflow';
-  fab.querySelector('svg').innerHTML = on ? '<rect x="6" y="6" width="12" height="12" rx="2"/>' : '<path d="M8 5v14l11-7z"/>';
-  btn.disabled = false;
   st.classList.toggle('show', on);
   if (on) $('#runStatusText').textContent = 'جاري التنفيذ…';
 }
@@ -2041,7 +2090,7 @@ function openLog(on) {
 function syncTimers() {
   Object.keys(state.timers).forEach((k) => { clearInterval(state.timers[k]); delete state.timers[k]; });
   const wf = current();
-  if (!wf) return;
+  if (!wf || wf.active === false) return;
   wf.nodes.filter((n) => n.type === 'trigger' && n.params.mode === 'timer').forEach((n) => {
     const sec = Math.max(5, Number(n.params.intervalSec) || 60);
     state.timers[n.id] = setInterval(() => {
@@ -2127,6 +2176,8 @@ function startTitleEdit() {
 /* ===== UI bindings ===== */
 function bindUI() {
   $('#rail').addEventListener('click', (e) => {
+    if (e.target.closest('#railTemplates')) { openOverlay('ovTemplates'); return; }
+    if (e.target.closest('#railHelp')) { openOverlay('ovHelp'); return; }
     const b = e.target.closest('[data-add]');
     if (!b) return;
     const r = $('#canvas').getBoundingClientRect();
@@ -2134,14 +2185,32 @@ function bindUI() {
     addNode(b.dataset.add, c.x - 75 + (Math.random() * 40 - 20), c.y - 40 + (Math.random() * 40 - 20));
   });
 
-  $('#btnRun').addEventListener('click', () => {
+  $('#inspFoot').addEventListener('click', (e) => {
+    if (!e.target.closest('#execBtn')) return;
     if (state.activeRun) { state.activeRun.aborted = true; toast('جاري الإيقاف…', 'warn'); }
     else runWorkflow({ reason: 'manual' });
   });
-  $('#runFab').addEventListener('click', () => {
-    if (state.activeRun) { state.activeRun.aborted = true; toast('جاري الإيقاف…', 'warn'); }
-    else runWorkflow({ reason: 'manual' });
+
+  $('#btnShare').addEventListener('click', () => {
+    const wf = current();
+    if (!wf) return;
+    const url = location.origin + location.pathname + '?run=' + encodeURIComponent(wf.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => toast('تم نسخ رابط الـworkflow', 'success'), () => toast(url, 'info', 8000));
+    } else { toast(url, 'info', 8000); }
   });
+
+  $('#wfActive').addEventListener('change', (e) => {
+    const wf = current();
+    if (!wf) return;
+    wf.active = e.target.checked;
+    $('#activeLabel').textContent = wf.active ? 'مفعّل' : 'موقوف';
+    syncTimers();
+    save();
+    toast(wf.active ? 'الـworkflow مفعّل' : 'الـworkflow موقوف', wf.active ? 'success' : 'info', 1600);
+  });
+
+  $('#btnBack').addEventListener('click', zoomFit);
   $('#btnTemplates').addEventListener('click', () => openOverlay('ovTemplates'));
   $('#emptyTemplates').addEventListener('click', () => openOverlay('ovTemplates'));
   $('#emptyTrigger').addEventListener('click', () => {
@@ -2149,7 +2218,6 @@ function bindUI() {
     const c = toWorld(r.left + r.width / 2, r.top + r.height / 2);
     addNode('trigger', c.x - 75, c.y - 40);
   });
-  $('#btnWorkflows').addEventListener('click', () => { renderWorkflows(); openOverlay('ovWorkflows'); });
   $('#btnHelp').addEventListener('click', () => openOverlay('ovHelp'));
   $('#btnExport').addEventListener('click', exportWorkflow);
   $('#btnImport').addEventListener('click', () => $('#fileInput').click());
@@ -2197,7 +2265,11 @@ function bindUI() {
   $('#zoomOut').addEventListener('click', () => { state.view.scale = clamp(state.view.scale / 1.2, 0.3, 2.2); applyView(); });
   $('#zoomFit').addEventListener('click', zoomFit);
 
-  $$('#mainTabs .tab').forEach((t) => t.addEventListener('click', () => openLog(t.dataset.tab === 'runs')));
+  $$('#mainTabs .tab').forEach((t) => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'runs') { openLog(true); return; }
+    if (t.dataset.tab === 'projects') { renderWorkflows(); openOverlay('ovWorkflows'); return; }
+    openLog(false);
+  }));
 
   bindLog();
   window.addEventListener('resize', () => applyView());
@@ -2218,6 +2290,7 @@ function boot() {
     toast('جاهز — حمّلنا لك قالب «تنبيه عند تغيّر السعر» تجربه', 'info', 5200);
   }
   renderAll();
+  syncActiveToggle();
   renderLog();
   applyView();
   if (!fresh) zoomFit();
