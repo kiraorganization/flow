@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIRA Flow — كانفاس أتمتة في المتصفح</title>
+<meta name="description" content="KIRA Flow: كانفاس أتمتة كامل في المتصفح — عُقد حقيقية، HTTP، كود JS، حلقات وشروط، سجل تنفيذ، وقوالب جاهزة. مجاني بدون سيرفر ولا مفاتيح.">
+<meta name="theme-color" content="#08080c">
+<meta name="author" content="KIRA Organization">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KIRA Flow — أتمتة في المتصفح">
+<meta property="og:description" content="اسحب العُقد، وصّلها، وشغّل الـworkflow فعلياً في المتصفح. HTTP حقيقي، كود JS، شروط وحلقات، سجل تنفيذ كامل.">
+<meta property="og:image" content="https://kiraorganization.github.io/flow/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kiraorganization.github.io/flow/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%236d28d9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 12 20 36h11l-3 16 16-24H33z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ===== KIRA Flow — design tokens ===== */
+:root{
+  --bg:#07070b;
+  --bg2:#0a0a10;
+  --surface:#0f0f16;
+  --surface2:#14141d;
+  --surface3:#1a1a25;
+  --line:rgba(255,255,255,.075);
+  --line2:rgba(255,255,255,.13);
+  --txt:#ececf4;
+  --txt2:#b9b9cc;
+  --muted:#7c7c93;
+  --purple:#8b5cf6;
+  --purple2:#a855f7;
+  --purple-soft:rgba(139,92,246,.14);
+  --orange:#f97316;
+  --green:#10b981;
+  --red:#f43f5e;
+  --amber:#f59e0b;
+  --cyan:#22d3ee;
+  --blue:#3b82f6;
+  --radius:12px;
+  --shadow:0 20px 50px -24px rgba(0,0,0,.9);
+  --font:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  --mono:"SF Mono",Consolas,"Cascadia Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);
+  font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#262633;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#33334a}
+
+/* ===== App shell ===== */
+.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 12px;background:linear-gradient(180deg,#101018,#0b0b11);
+  border-bottom:1px solid var(--line);z-index:30;position:relative;
+}
+.tb-side{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;padding-inline-end:8px}
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.5px;
+  background:linear-gradient(150deg,#a855f7,#6d28d9 60%,#f97316 140%);color:#fff;
+  box-shadow:0 6px 18px -6px rgba(168,85,247,.8),inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:.2px;background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-name b{color:#fb923c;-webkit-text-fill-color:#fb923c}
+.tabs{display:flex;gap:2px;background:#0c0c13;border:1px solid var(--line);padding:3px;border-radius:10px}
+.tab{padding:5px 13px;border-radius:7px;color:var(--muted);font-size:12.5px;font-weight:600;transition:.15s}
+.tab:hover{color:var(--txt2)}
+.tab.active{background:#1d1d29;color:#fff;box-shadow:0 2px 8px -3px #000}
+.tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--purple2);margin-inline-start:6px;vertical-align:1px}
+.wf-title{
+  display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:9px;border:1px solid transparent;
+  font-weight:600;font-size:13px;max-width:280px;transition:.15s;
+}
+.wf-title:hover{background:#15151f;border-color:var(--line)}
+.wf-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wf-title svg{opacity:.45;flex:0 0 auto}
+.wf-title:hover svg{opacity:.9}
+.wf-meta{font-size:11px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:#15151f;border:1px solid var(--line);font-size:11px;color:var(--txt2)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--line);background:#14141d;color:var(--txt2);font-size:12.5px;font-weight:600;
+  transition:.15s;white-space:nowrap;
+}
+.btn:hover{background:#1c1c27;color:#fff;border-color:var(--line2)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:#16161f;border-color:var(--line)}
+.btn.primary{background:linear-gradient(180deg,#9b5cf6,#7c3aed);border-color:#a78bfa55;color:#fff;box-shadow:0 6px 20px -8px rgba(139,92,246,.9)}
+.btn.primary:hover{background:linear-gradient(180deg,#a970ff,#8b5cf6)}
+.btn.danger{color:#fda4af}
+.btn.danger:hover{background:#2a1219;border-color:#f43f5e55;color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.icon{width:32px;padding:0;justify-content:center}
+.btn svg{width:15px;height:15px;flex:0 0 auto}
+
+.body{flex:1;display:flex;min-height:0;position:relative;direction:ltr}
+.topbar{direction:ltr}
+.tb-left{direction:ltr}
+.tb-right{direction:rtl}
+.btn,.rail,.inspector,.logpanel,.modal,.empty-card,.canvas-area,.toasts,.overlay{direction:rtl}
+.tb-divider{width:1px;height:22px;background:var(--line2);margin:0 6px}
+
+/* ===== Left rail (nodes palette) ===== */
+.rail{
+  width:60px;flex:0 0 60px;background:linear-gradient(180deg,#0c0c13,#09090f);
+  border-inline-start:1px solid var(--line);display:flex;flex-direction:column;align-items:center;
+  padding:10px 0;gap:4px;overflow-y:auto;overflow-x:hidden;z-index:20;
+}
+.rail::-webkit-scrollbar{width:0}
+.rail-group{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+.rail-vert{writing-mode:vertical-rl;text-orientation:mixed;font-size:9px;letter-spacing:3px;color:#5f5f78;font-weight:700;padding:8px 0 10px;border-bottom:1px solid var(--line);width:100%;text-align:center}
+.rail-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--line);width:100%}
+.rail-group+.rail-group{border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
+.rail-title{font-size:9.5px;color:#5f5f78;letter-spacing:.6px;text-transform:uppercase;margin-bottom:3px;font-weight:700}
+.rail-btn{
+  width:42px;height:40px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--txt2);border:1px solid transparent;transition:.14s;position:relative;
+}
+.rail-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:.14s}
+.rail-btn span{display:none}
+.rail-btn:hover{background:#15151f;border-color:var(--line);color:#fff}
+.rail-btn:hover span{color:var(--txt2)}
+.rail-btn:hover svg{stroke:var(--c,#a855f7);filter:drop-shadow(0 0 6px var(--c,#a855f7))}
+
+/* ===== Canvas ===== */
+.canvas-area{flex:1;position:relative;min-width:0;overflow:hidden;background:var(--bg)}
+.canvas{
+  position:absolute;inset:0;overflow:hidden;cursor:grab;
+  background-color:#08080c;
+  background-image:radial-gradient(circle at center,rgba(255,255,255,.10) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.canvas.panning{cursor:grabbing}
+.canvas::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 50% at 70% 20%,rgba(139,92,246,.10),transparent 70%),
+             radial-gradient(50% 40% at 20% 90%,rgba(249,115,22,.05),transparent 70%);
+}
+#world{position:absolute;top:0;left:0;width:6000px;height:4000px;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;top:0;left:0;width:6000px;height:4000px;overflow:visible;pointer-events:none}
+.edge-hit{stroke:transparent;stroke-width:18;fill:none;pointer-events:stroke;cursor:pointer}
+.edge-glow{fill:none;stroke-linecap:round;opacity:.18;stroke-width:9}
+.edge-line{fill:none;stroke-linecap:round;stroke-width:2.2}
+.edge.dim .edge-line{opacity:.35}
+.edge.sel .edge-line{stroke-width:3.4}
+.edge.sel .edge-glow{opacity:.42}
+.edge.run .edge-line{stroke-dasharray:10 8;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.edge-del{
+  position:absolute;width:22px;height:22px;border-radius:50%;background:#1b1b26;border:1px solid #f43f5e66;color:#fda4af;
+  display:none;place-items:center;font-size:13px;line-height:1;pointer-events:auto;z-index:5;transform:translate(-50%,-50%);
+}
+.edge.del-visible .edge-del{display:grid}
+
+/* nodes */
+.node{position:absolute;width:150px;height:104px;user-select:none;touch-action:none;z-index:2}
+.node .tile{
+  position:absolute;top:0;left:41px;width:68px;height:68px;border-radius:18px;display:grid;place-items:center;
+  background-image:radial-gradient(120% 120% at 30% 8%,color-mix(in srgb,var(--c) 30%,transparent),transparent 72%),linear-gradient(165deg,#16161f,#0c0c13);
+  border:1px solid color-mix(in srgb,var(--c) 48%,transparent);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 12px 26px -14px var(--c),inset 0 0 18px -8px var(--c);
+  transition:box-shadow .18s,border-color .18s,transform .12s;cursor:grab;
+}
+.node .tile svg{width:26px;height:26px;stroke:var(--c);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 65%,transparent))}
+.node:hover .tile{border-color:color-mix(in srgb,var(--c) 72%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 14px 30px -12px var(--c),inset 0 0 22px -6px var(--c)}
+.node.sel .tile{box-shadow:0 0 0 2px #a855f7,0 0 34px -8px #a855f7,inset 0 0 22px -8px var(--c)}
+.node .label{position:absolute;top:74px;left:-6px;width:162px;text-align:center}
+.node .label .n1{display:block;font-size:12px;font-weight:600;color:#e6e6f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.node .label .n2{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.node .badge{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:21px;height:21px;border-radius:50%;display:none;place-items:center;
+  font-size:11px;font-weight:700;border:2px solid var(--bg);z-index:3;
+}
+.node.ok .badge{display:grid;background:#0f2e22;color:#34d399}
+.node.err .badge{display:grid;background:#33121c;color:#fb7185}
+.node.run .tile{animation:nodepulse 1.1s ease-in-out infinite;border-color:var(--c)}
+@keyframes nodepulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}
+  50%{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 7px color-mix(in srgb,var(--c) 0%,transparent),0 0 26px -4px var(--c)}
+}
+.port{
+  position:absolute;width:13px;height:13px;border-radius:50%;background:#0e0e15;
+  border:2px solid color-mix(in srgb,var(--c) 65%,#444);top:28px;z-index:4;cursor:crosshair;
+  transition:.14s;
+}
+.port::after{content:"";position:absolute;inset:3px;border-radius:50%;background:color-mix(in srgb,var(--c) 70%,transparent);opacity:0;transition:.14s}
+.port:hover{transform:scale(1.35);border-color:var(--c);box-shadow:0 0 12px var(--c)}
+.port:hover::after{opacity:1}
+.port.in{left:35px;right:auto}
+.port.out{right:35px;left:auto}
+.port.out.p2{top:55px;right:35px;left:auto}
+.node .port-tag{position:absolute;font-size:9px;color:var(--muted);white-space:nowrap;top:20px;left:-26px;opacity:0;transition:.15s;pointer-events:none}
+.node:hover .port-tag{opacity:1}
+.node.ghost{opacity:.35}
+
+#edgeUI{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+/* temp connection line */
+#tempEdge{stroke:#a855f7;stroke-width:2.5;stroke-dasharray:6 6;fill:none;filter:drop-shadow(0 0 6px #a855f7)}
+
+/* canvas overlay UI */
+.canvas-toolbar{
+  position:absolute;bottom:16px;right:16px;display:flex;align-items:center;gap:4px;padding:4px;
+  background:rgba(16,16,24,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:11px;z-index:12;
+}
+.canvas-toolbar .btn{height:28px;border:0;background:transparent}
+.canvas-toolbar .btn:hover{background:#22222f}
+.zoom-val{font-size:11px;color:var(--muted);min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.run-fab{
+  position:absolute;bottom:16px;left:16px;z-index:12;display:flex;align-items:center;gap:9px;height:44px;padding:0 20px;
+  border-radius:12px;font-weight:700;font-size:13.5px;color:#fff;
+  background:linear-gradient(180deg,#fb923c,#ea580c);border:1px solid #fdba7455;
+  box-shadow:0 14px 34px -14px rgba(249,115,22,.95),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:.15s;
+}
+.run-fab:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.run-fab:active{transform:translateY(0)}
+.run-fab.running{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fda4af55;box-shadow:0 14px 34px -14px rgba(244,63,94,.95)}
+.run-fab svg{width:16px;height:16px;fill:currentColor}
+.run-status{
+  position:absolute;top:12px;left:16px;z-index:12;display:none;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:99px;background:rgba(16,16,24,.92);border:1px solid var(--line);font-size:12px;
+}
+.run-status.show{display:flex}
+.spinner{width:13px;height:13px;border-radius:50%;border:2px solid #ffffff22;border-top-color:#a855f7;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* empty state */
+.empty{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none;transition:.2s}
+.empty.hide{opacity:0;visibility:hidden}
+.empty-card{
+  pointer-events:auto;text-align:center;padding:30px 34px;border-radius:20px;max-width:430px;
+  background:linear-gradient(180deg,rgba(20,20,30,.94),rgba(12,12,18,.94));border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.empty-card h2{margin:0 0 6px;font-size:19px;font-weight:700}
+.empty-card p{margin:0 0 16px;color:var(--muted);font-size:12.5px;line-height:1.7}
+.empty-card .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ===== Inspector ===== */
+.inspector{
+  width:342px;flex:0 0 342px;background:linear-gradient(180deg,#0e0e15,#0a0a10);
+  border-inline-end:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:18;
+}
+.insp-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.insp-top{display:flex;align-items:center;gap:10px}
+.insp-icon{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:inset 0 0 14px -8px var(--c);
+}
+.insp-icon svg{width:19px;height:19px;stroke:var(--c);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.insp-name{flex:1;min-width:0}
+.insp-name input{
+  width:100%;background:transparent;border:1px solid transparent;border-radius:7px;padding:3px 6px;margin:-3px -6px;
+  font-weight:700;font-size:13.5px;
+}
+.insp-name input:hover{border-color:var(--line)}
+.insp-name input:focus{outline:0;border-color:var(--purple);background:#0a0a12}
+.insp-type{font-size:10.5px;color:var(--muted);padding-inline-start:6px;display:flex;align-items:center;gap:6px}
+.status-chip{font-size:10px;padding:1px 7px;border-radius:99px;background:#1a1a26;color:var(--muted);border:1px solid var(--line)}
+.status-chip.ok{background:#0f2e22;color:#34d399;border-color:#10b98133}
+.status-chip.err{background:#33121c;color:#fb7185;border-color:#f43f5e33}
+.status-chip.run{background:#221a33;color:#c4b5fd;border-color:#8b5cf633}
+.insp-tabs{display:flex;gap:2px;background:#0a0a12;padding:3px;border-radius:9px;border:1px solid var(--line)}
+.insp-tab{flex:1;padding:5px 0;text-align:center;border-radius:7px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.insp-tab.active{background:#1e1e2b;color:#fff}
+.insp-body{flex:1;overflow-y:auto;padding:14px}
+.insp-empty{display:grid;place-items:center;height:100%;text-align:center;color:var(--muted);font-size:12.5px;padding:20px;line-height:1.8}
+.insp-empty svg{width:44px;height:44px;stroke:#2e2e40;fill:none;stroke-width:1.5;margin-bottom:10px}
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+.field label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:600;color:var(--txt2);margin-bottom:5px}
+.field label .hint{font-weight:400;color:#5f5f78;font-size:10px}
+.field input[type=text],.field input[type=number],.field select,.field textarea{
+  width:100%;background:#0a0a12;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;
+  transition:.14s;color:var(--txt);
+}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--line2)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.13)}
+.field textarea{min-height:64px;resize:vertical;line-height:1.6}
+.field textarea.code{
+  font-family:var(--mono);font-size:11.5px;direction:ltr;text-align:left;min-height:150px;
+  background:#08080e;border-color:#1d1d2b;tab-size:2;
+}
+.field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237c7c93' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center;padding-inline-end:28px}
+.field .help{font-size:10.5px;color:#5f5f78;margin-top:4px;line-height:1.6}
+.field.check{display:flex;align-items:center;gap:8px}
+.field.check label{margin:0;font-weight:500}
+.field.check input[type=checkbox]{width:15px;height:15px;accent-color:var(--purple)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row-item{display:flex;gap:6px;align-items:center}
+.row-item input{flex:1;min-width:0}
+.row-item .del{width:26px;height:26px;border-radius:7px;color:#fda4af;display:grid;place-items:center;border:1px solid transparent}
+.row-item .del:hover{background:#2a1219;border-color:#f43f5e44}
+.insp-foot{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:#0a0a10}
+.insp-foot .btn{flex:1;justify-content:center}
+.json-view{
+  font-family:var(--mono);font-size:11px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;
+  background:#08080e;border:1px solid var(--line);border-radius:9px;padding:10px;max-height:100%;overflow:auto;color:#c7d2fe;
+}
+.json-key{color:#a5b4fc}
+.json-str{color:#6ee7b7}
+.json-num{color:#fbbf24}
+.json-bool{color:#f472b6}
+.json-null{color:#94a3b8}
+.seg{display:flex;gap:2px;background:#0a0a12;padding:2px;border-radius:8px;border:1px solid var(--line);margin-bottom:6px}
+.seg button{flex:1;padding:4px 0;border-radius:6px;font-size:11px;color:var(--muted);font-weight:600}
+.seg button.on{background:#1e1e2b;color:#fff}
+
+/* ===== Log drawer ===== */
+.logpanel{
+  flex:0 0 auto;height:0;overflow:hidden;background:linear-gradient(180deg,#0d0d14,#09090f);
+  border-top:1px solid var(--line);display:flex;flex-direction:column;transition:height .18s ease;z-index:22;
+}
+.logpanel.open{height:290px}
+.log-head{display:flex;align-items:center;gap:10px;padding:0 12px;height:42px;flex:0 0 42px;border-bottom:1px solid var(--line);cursor:pointer}
+.log-head h3{margin:0;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.log-head .count{font-size:10.5px;color:var(--muted);background:#15151f;border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.log-head .spacer{flex:1}
+.log-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.log-empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+.run-card{border:1px solid var(--line);border-radius:10px;background:#0e0e16;overflow:hidden}
+.run-card.open{border-color:#2a2a3d}
+.run-top{display:flex;align-items:center;gap:9px;padding:8px 11px;cursor:pointer;font-size:12px}
+.run-top:hover{background:#12121b}
+.run-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.run-dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.run-dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.run-dot.run{background:var(--purple2);animation:nodepulse 1.1s infinite}
+.run-title{font-weight:600}
+.run-sub{color:var(--muted);font-size:11px}
+.run-top .spacer{flex:1}
+.steps{padding:0 11px 10px;display:flex;flex-direction:column;gap:3px}
+.step{border-radius:8px;background:#0a0a12;border:1px solid transparent;overflow:hidden}
+.step.open{border-color:#242438}
+.step-top{display:flex;align-items:center;gap:8px;padding:6px 9px;font-size:11.5px;cursor:pointer}
+.step-top:hover{background:#101019}
+.step-idx{width:17px;height:17px;border-radius:5px;background:#1a1a26;color:var(--muted);font-size:9.5px;display:grid;place-items:center;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.step-name{font-weight:600;color:var(--txt2)}
+.step-iter{font-size:9.5px;color:#c4b5fd;background:#221a33;border-radius:99px;padding:0 6px}
+.step-dur{margin-inline-start:auto;color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
+.step-st{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.step-st.ok{background:var(--green)}
+.step-st.err{background:var(--red)}
+.step-st.skip{background:#3f3f52}
+.step-body{padding:8px 9px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.io-label{font-size:10px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;justify-content:space-between}
+.io-pre{font-family:var(--mono);font-size:10.5px;direction:ltr;text-align:left;background:#07070d;border:1px solid var(--line);border-radius:7px;padding:7px;max-height:170px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#b9c5f8}
+.step-err{color:#fda4af;font-size:11px;background:#2a1219;border:1px solid #f43f5e33;border-radius:7px;padding:6px 8px}
+
+/* ===== Toasts ===== */
+.toasts{position:fixed;top:64px;right:50%;transform:translateX(50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:600;
+  background:rgba(22,22,32,.97);border:1px solid var(--line2);box-shadow:var(--shadow);animation:toastIn .22s ease;
+  pointer-events:auto;max-width:420px;
+}
+.toast .ico{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+.toast.success .ico{background:#0f2e22;color:#34d399}
+.toast.error .ico{background:#33121c;color:#fb7185}
+.toast.info .ico{background:#1b2440;color:#93c5fd}
+.toast.warn .ico{background:#332612;color:#fbbf24}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== Modals ===== */
+.overlay{position:fixed;inset:0;background:rgba(4,4,8,.72);backdrop-filter:blur(4px);z-index:60;display:none;place-items:center;padding:20px}
+.overlay.open{display:grid}
+.modal{
+  width:min(720px,100%);max-height:84vh;background:linear-gradient(180deg,#12121b,#0c0c13);
+  border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
+  animation:modalIn .18s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:14px;font-weight:700;flex:1}
+.modal-body{padding:16px;overflow-y:auto}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tpl{
+  text-align:start;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0e0e16;transition:.15s;
+  display:flex;flex-direction:column;gap:6px;
+}
+.tpl:hover{border-color:#8b5cf666;background:#13131d;transform:translateY(-1px)}
+.tpl .tpl-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(139,92,246,.22),rgba(249,115,22,.12));border:1px solid #8b5cf633}
+.tpl .tpl-ic svg{width:17px;height:17px;stroke:#c4b5fd;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tpl h4{margin:2px 0 0;font-size:12.5px;font-weight:700}
+.tpl p{margin:0;font-size:11px;color:var(--muted);line-height:1.6}
+.tpl .tpl-nodes{font-size:10px;color:#5f5f78;margin-top:auto}
+.wf-list{display:flex;flex-direction:column;gap:6px}
+.wf-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0e0e16}
+.wf-item.cur{border-color:#8b5cf666;background:#14101f}
+.wf-item .wf-nm{flex:1;min-width:0}
+.wf-item .wf-nm b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wf-item .wf-nm span{font-size:10.5px;color:var(--muted)}
+.kbd{font-family:var(--mono);font-size:10.5px;background:#1a1a26;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--txt2)}
+.shortcut-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.shortcut-row:last-child{border:0}
+.shortcut-row span{color:var(--muted)}
+
+/* ===== Responsive ===== */
+@media (max-width:1100px){
+  .inspector{width:300px;flex-basis:300px}
+  .brand-name{display:none}
+}
+@media (max-width:820px){
+  .inspector{position:absolute;top:0;bottom:0;left:0;width:min(340px,86vw);transform:translateX(-100%);transition:.2s;box-shadow:var(--shadow)}
+  .inspector.show{transform:none}
+  .rail{width:60px;flex-basis:60px}
+  .rail-btn{width:44px;height:44px}
+  .tb-side .wf-meta{display:none}
+  .logpanel.open{height:46vh}
+  .brand-name{display:block}
+}
+
+/* ===== reference-matched chrome ===== */
+.switch{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .track{width:34px;height:19px;border-radius:99px;background:#262633;position:relative;transition:.16s;display:block}
+.switch .knob{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#7c7c93;transition:.16s}
+.switch input:checked + .track{background:rgba(16,185,129,.35);box-shadow:inset 0 0 0 1px rgba(16,185,129,.5)}
+.switch input:checked + .track .knob{right:17px;background:#34d399}
+.switch em{font-style:normal;font-size:11px;color:var(--muted)}
+.btn.share{height:32px}
+.back-btn{position:absolute;top:12px;left:12px;z-index:12;width:30px;height:30px;padding:0;justify-content:center;background:rgba(16,16,24,.9);border:1px solid var(--line)}
+.back-btn svg{width:15px;height:15px}
+.insp-foot .btn.exec{
+  width:100%;justify-content:center;height:38px;font-weight:700;
+  background:linear-gradient(180deg,#a855f7,#7c3aed);border:1px solid #c4b5fd55;color:#fff;
+  box-shadow:0 12px 28px -14px rgba(168,85,247,.95),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.insp-foot .btn.exec:hover{filter:brightness(1.08)}
+.insp-foot .btn.exec.running{background:linear-gradient(180deg,#f43f5e,#be123c);border-color:#fda4af55}
+.sec{margin-bottom:15px}
+.sec>h4{margin:0 0 7px;font-size:10.5px;letter-spacing:.7px;color:#8b8b9e;font-weight:700}
+.insp-actions{display:flex;gap:4px;margin-inline-start:auto}
+.insp-actions .btn{width:26px;height:26px;padding:0;justify-content:center;border-color:transparent;background:transparent;color:var(--muted)}
+.insp-actions .btn:hover{background:#1c1c27;color:#fff;border-color:var(--line)}
+.node .label .n1{color:#9a9ab0;font-weight:500}
+.node .label .n2{color:#ececf4;font-weight:600;font-size:12px}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="tb-side tb-left">
+      <div class="brand">
+        <div class="brand-mark">KF</div>
+        <div class="brand-name">KIRA<b>Flow</b></div>
+      </div>
+      <div class="tabs" id="mainTabs">
+        <button class="tab" data-tab="projects">المشاريع</button>
+        <button class="tab active" data-tab="canvas">الكانفاس</button>
+        <button class="tab" data-tab="runs">التنفيذ<span class="dot" id="tabDot" style="display:none"></span></button>
+      </div>
+      <div class="tb-divider"></div>
+      <div class="wf-title" id="wfTitleBtn" title="تغيير اسم الـworkflow">
+        <span id="wfTitleText">workflow جديد</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      </div>
+      <div class="wf-meta" id="wfMeta"></div>
+    </div>
+    <div class="tb-side tb-right">
+      <button class="btn ghost icon" id="btnTemplates" title="القوالب الجاهزة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="btn ghost icon" id="btnImport" title="استيراد workflow من JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+      </button>
+      <button class="btn ghost icon" id="btnExport" title="تصدير الـworkflow كـJSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5"/><path d="M7 10l5-5 5 5"/><path d="M4 19h16"/></svg>
+      </button>
+      <button class="btn ghost icon" id="btnHelp" title="اختصارات ومساعدة">؟</button>
+      <div class="tb-divider"></div>
+      <label class="switch" id="activeWrap" title="تفعيل الـworkflow">
+        <input type="checkbox" id="wfActive" checked>
+        <span class="track"><span class="knob"></span></span>
+        <em id="activeLabel">مفعّل</em>
+      </label>
+      <button class="btn share" id="btnShare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V3"/><path d="M8 7l4-4 4 4"/></svg>
+        مشاركة
+      </button>
+    </div>
+  </header>
+
+  <div class="body">
+    <aside class="rail" id="rail" aria-label="العُقد"></aside>
+
+    <main class="canvas-area" id="canvasArea">
+      <div class="canvas" id="canvas">
+        <div id="world">
+          <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="nodeLayer"></div>
+        </div>
+      </div>
+
+      <button class="btn back-btn" id="btnBack" title="احتواء الكل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+
+      <div class="run-status" id="runStatus"><div class="spinner"></div><span id="runStatusText">جاري التنفيذ…</span></div>
+
+      <div class="empty" id="emptyState">
+        <div class="empty-card">
+          <h2>ابدأ أتمتة في المتصفح</h2>
+          <p>اسحب عقدة من الشريط، وصّلها بأسهم، واضغط تشغيل. كل شيء يشتغل فعلياً هنا في المتصفح — بدون سيرفر ولا مفاتيح.</p>
+          <div class="row">
+            <button class="btn primary" id="emptyTemplates">ابدأ من قالب</button>
+            <button class="btn" id="emptyTrigger">أضف مُشغّل</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-toolbar">
+        <button class="btn icon" id="zoomOut" title="تصغير">−</button>
+        <div class="zoom-val" id="zoomVal">100%</div>
+        <button class="btn icon" id="zoomIn" title="تكبير">+</button>
+        <button class="btn icon" id="zoomFit" title="احتواء الكل">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M20 9V5a1 1 0 0 0-1-1h-4"/><path d="M4 15v4a1 1 0 0 0 1 1h4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <aside class="inspector" id="inspector">
+      <div class="insp-head" id="inspHead"></div>
+      <div class="insp-tabs" id="inspTabs">
+        <button class="insp-tab active" data-itab="settings">الإعدادات</button>
+        <button class="insp-tab" data-itab="output">المعاملات</button>
+      </div>
+      <div class="insp-body" id="inspBody"></div>
+      <div class="insp-foot" id="inspFoot"></div>
+    </aside>
+  </div>
+
+  <section class="logpanel" id="logPanel">
+    <div class="log-head" id="logHead">
+      <h3>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+        سجل التنفيذ
+      </h3>
+      <span class="count" id="runCount">0</span>
+      <div class="spacer"></div>
+      <button class="btn ghost icon" id="logClear" title="مسح السجل">🗑</button>
+      <button class="btn ghost icon" id="logToggle" title="طي/فتح">▾</button>
+    </div>
+    <div class="log-body" id="logBody"></div>
+  </section>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="overlay" id="ovTemplates">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>قوالب جاهزة</h3>
+      <button class="btn ghost icon" data-close="ovTemplates">✕</button>
+    </div>
+    <div class="modal-body"><div class="tpl-grid" id="tplGrid"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovWorkflows">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>المشاريع</h3>
+      <button class="btn ghost icon" data-close="ovWorkflows">✕</button>
+    </div>
+    <div class="modal-body"><div class="wf-list" id="wfList"></div></div>
+    <div class="modal-foot">
+      <button class="btn primary" id="wfNew">+ workflow جديد</button>
+      <button class="btn" id="wfDuplicate">تكرار الحالي</button>
+      <button class="btn danger" id="wfDelete">حذف الحالي</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovHelp">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>كيف تستخدم KIRA Flow</h3>
+      <button class="btn ghost icon" data-close="ovHelp">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcut-row"><span>إضافة عقدة</span><span>اضغط على أيقونة من شريط العُقد</span></div>
+      <div class="shortcut-row"><span>توصيل عُقدتين</span><span>اسحب من نقطة الخروج ● إلى نقطة الدخول ●</span></div>
+      <div class="shortcut-row"><span>تحريك الكانفاس</span><span>اسحب الخلفية</span></div>
+      <div class="shortcut-row"><span>تكبير/تصغير</span><span>عجلة الماوس أو أزرار التكبير</span></div>
+      <div class="shortcut-row"><span>حذف</span><span><span class="kbd">Delete</span> بعد اختيار العقدة أو السهم</span></div>
+      <div class="shortcut-row"><span>حفظ سريع</span><span><span class="kbd">Ctrl</span> + <span class="kbd">S</span></span></div>
+      <div class="shortcut-row"><span>تشغيل</span><span><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></span></div>
+      <div class="shortcut-row"><span>مؤشر التشغيل</span><span>كل عقدة تظهر عليها علامة ✓ أو ✕</span></div>
+      <div style="margin-top:14px;color:#7c7c93;font-size:11.5px;line-height:1.9">
+        البيانات بتتخزن في المتصفح (localStorage) — الـworkflows بتفضل موجودة بعد ما تقفل الصفحة.
+        طلبات HTTP بتشتغل من المتصفح، فالمواقع لازم تسمح بـCORS. مفيش سيرفر ولا مفاتيح ولا حسابات.
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ==========================================================================
+   KIRA Flow — browser automation canvas
+   Part 1: node registry, state, storage, canvas rendering
+   ========================================================================== */
+
+const ICON = {
+  trigger: '<path d="M13 2 4.8 13.4H11l-1 8.6 8.2-11.4H12z"/>',
+  filter: '<path d="M3 5h18l-7 8.2V20l-4 1.6v-8.4z"/>',
+  code: '<path d="M9 8.5 5 12l4 3.5"/><path d="M15 8.5 19 12l-4 3.5"/><path d="M13.5 5.5 10.5 18.5"/>',
+  http: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18"/><path d="M12 3c-3 3.2-3 14.8 0 18"/>',
+  set: '<path d="M4 6.5h7"/><circle cx="14" cy="6.5" r="2.2"/><path d="M16.2 6.5H20"/><path d="M4 12h2.8"/><circle cx="9" cy="12" r="2.2"/><path d="M11.2 12H20"/><path d="M4 17.5h9"/><circle cx="16" cy="17.5" r="2.2"/><path d="M18.2 17.5H20"/>',
+  loop: '<path d="M17 3l3.5 3.5L17 10"/><path d="M3.5 11.5V10a3.5 3.5 0 0 1 3.5-3.5h13.5"/><path d="M7 21l-3.5-3.5L7 14"/><path d="M20.5 12.5V14a3.5 3.5 0 0 1-3.5 3.5H3.5"/>',
+  condition: '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M9.5 12h5"/>',
+  delay: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.4 2"/>',
+  notification: '<path d="M18 8.4a6 6 0 1 0-12 0c0 6.6-2.6 7.6-2.6 7.6h17.2S18 15 18 8.4"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/>'
+};
+
+const TYPES = {
+  trigger: {
+    label: 'مُشغّل', en: 'Trigger', color: '#3b82f6', group: 'source', outs: 1,
+    defaults: { mode: 'manual', intervalSec: 60, payload: '{\n  "message": "hello"\n}' },
+    hint: 'بداية الـworkflow: يدوي، مؤقت، أو رابط Webhook.'
+  },
+  filter: {
+    label: 'فلتر', en: 'Filter', color: '#10b981', group: 'process', outs: 1,
+    defaults: { field: '$json.status', op: '==', value: '200' },
+    hint: 'يمرّر العناصر المطابقة فقط، ويوقف الفرع لو مفيش ولا عنصر.'
+  },
+  code: {
+    label: 'كود JS', en: 'Code', color: '#8b5cf6', group: 'process', outs: 1,
+    defaults: {
+      code: '// items = مصفوفة [{ json: {...} }]\n// رجّع مصفوفة أو كائن\nreturn items.map(it => ({\n  json: {\n    ...it.json,\n    length: Object.keys(it.json).length,\n    at: new Date().toISOString()\n  }\n}));'
+    },
+    hint: 'كود JavaScript حقيقي بيتنفّذ في المتصفح. يدعم await.'
+  },
+  http: {
+    label: 'HTTP', en: 'HTTP Request', color: '#f59e0b', group: 'io', outs: 1,
+    defaults: { method: 'GET', url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', headers: '{\n  "Accept": "application/json"\n}', body: '', timeout: 15000, splitArray: false },
+    hint: 'طلب fetch حقيقي من المتصفح (لازم الموقع يسمح بـCORS).'
+  },
+  set: {
+    label: 'تعديل', en: 'Set / Transform', color: '#f97316', group: 'process', outs: 1,
+    defaults: { fields: [{ key: 'at', value: 'new Date().toISOString()' }], keep: true },
+    hint: 'تبني حقول جديدة بقيم من تعبيرات JS.'
+  },
+  loop: {
+    label: 'حلقة', en: 'Loop', color: '#38bdf8', group: 'process', outs: 2, outsLabel: ['لكل عنصر', 'بعد الحلقة'],
+    defaults: { array: '$json.items', delayMs: 0, max: 50 },
+    hint: 'تنفّذ بقية الفرع مرة لكل عنصر في المصفوفة، وبعدها تكمّل من «بعد الحلقة».'
+  },
+  condition: {
+    label: 'شرط', en: 'Condition', color: '#ec4899', group: 'process', outs: 2, outsLabel: ['تحقّق', 'غير ذلك'],
+    defaults: { field: '$json.ok', op: '==', value: 'true' },
+    hint: 'يفصل الفرع لمسارين: تحقّق الشرط / غير ذلك.'
+  },
+  delay: {
+    label: 'تأخير', en: 'Delay', color: '#22d3ee', group: 'process', outs: 1,
+    defaults: { ms: 1000 },
+    hint: 'ينتظر مدة قبل ما يكمّل (بحد أقصى 30 ثانية).'
+  },
+  notification: {
+    label: 'تنبيه', en: 'Notification', color: '#f43f5e', group: 'io', outs: 1,
+    defaults: { title: 'تنبيه من KIRA Flow', message: 'السعر اتغير إلى {{$json.body.bitcoin.usd}}', level: 'success' },
+    hint: 'يظهر إشعار في التطبيق (وممكن إشعار نظام لو سمحت للمتصفح).'
+  }
+};
+
+const GROUPS = [
+  { title: 'المصدر', types: ['trigger'] },
+  { title: 'المعالجة', types: ['filter', 'set', 'code', 'condition', 'loop', 'delay'] },
+  { title: 'الاتصال', types: ['http', 'notification'] }
+];
+
+const OPS = [
+  ['==', 'يساوي'], ['!=', 'لا يساوي'], ['>', 'أكبر من'], ['<', 'أصغر من'],
+  ['>=', 'أكبر أو يساوي'], ['<=', 'أصغر أو يساوي'],
+  ['contains', 'يحتوي على'], ['exists', 'موجود'], ['notExists', 'غير موجود'], ['truthy', 'صحيح (truthy)']
+];
+
+/* ===== state ===== */
+const LS_KEY = 'kiraflow.v1';
+const state = {
+  db: { workflows: [], currentId: null },
+  sel: null,
+  selEdge: null,
+  view: { x: 40, y: 30, scale: 1 },
+  runs: [],
+  runSeq: 0,
+  activeRun: null,
+  inspTab: 'settings',
+  openRuns: new Set(),
+  openSteps: new Set(),
+  timers: {},
+  drag: null,
+  connecting: null
+};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const uid = (p) => (p || 'n') + Math.random().toString(36).slice(2, 9);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function current() {
+  return state.db.workflows.find((w) => w.id === state.db.currentId) || null;
+}
+function getNode(id) {
+  const wf = current();
+  return wf ? wf.nodes.find((n) => n.id === id) : null;
+}
+function nodeName(n) {
+  return (n && n.name) || (n && TYPES[n.type] ? TYPES[n.type].label : 'عقدة');
+}
+
+/* ===== storage ===== */
+let saveTimer = null;
+function saveNow() {
+  const wf = current();
+  if (wf) wf.updatedAt = Date.now();
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state.db));
+    setSavedLabel('محفوظ');
+  } catch (e) {
+    setSavedLabel('تعذّر الحفظ');
+  }
+}
+function save() {
+  setSavedLabel('…جاري الحفظ');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 250);
+}
+function setSavedLabel(txt) {
+  const el = $('#saveState');
+  if (el) el.textContent = txt;
+}
+function loadDB() {
+  let db = null;
+  try { db = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { db = null; }
+  if (!db || !Array.isArray(db.workflows) || !db.workflows.length) {
+    db = { workflows: [newWorkflow('workflow جديد')], currentId: null };
+    db.currentId = db.workflows[0].id;
+  }
+  db.workflows.forEach((w) => {
+    w.nodes = Array.isArray(w.nodes) ? w.nodes : [];
+    w.edges = Array.isArray(w.edges) ? w.edges : [];
+    w.nodes.forEach((n) => { n.params = Object.assign({}, (TYPES[n.type] || {}).defaults || {}, n.params || {}); });
+  });
+  if (!db.workflows.find((w) => w.id === db.currentId)) db.currentId = db.workflows[0].id;
+  state.db = db;
+}
+function newWorkflow(name) {
+  return { id: uid('wf'), name: name || 'workflow جديد', nodes: [], edges: [], active: true, updatedAt: Date.now() };
+}
+
+/* ===== node & edge mutation ===== */
+function addNode(type, x, y, params) {
+  const wf = current();
+  const t = TYPES[type];
+  if (!wf || !t) return null;
+  const n = {
+    id: uid(type[0]),
+    type,
+    name: t.label,
+    x: Math.round(x),
+    y: Math.round(y),
+    params: Object.assign({}, t.defaults, params || {})
+  };
+  wf.nodes.push(n);
+  renderAll();
+  select(n.id);
+  save();
+  return n;
+}
+function addEdge(from, to, port) {
+  const wf = current();
+  if (!wf || from === to) return null;
+  if (wf.edges.some((e) => e.from === from && e.to === to && (e.port || 0) === (port || 0))) return null;
+  const e = { id: uid('e'), from, to, port: port || 0 };
+  wf.edges.push(e);
+  renderEdges();
+  save();
+  return e;
+}
+function deleteNode(id) {
+  const wf = current();
+  if (!wf) return;
+  wf.nodes = wf.nodes.filter((n) => n.id !== id);
+  wf.edges = wf.edges.filter((e) => e.from !== id && e.to !== id);
+  if (state.sel === id) state.sel = null;
+  renderAll();
+  save();
+}
+function deleteEdge(id) {
+  const wf = current();
+  if (!wf) return;
+  wf.edges = wf.edges.filter((e) => e.id !== id);
+  if (state.selEdge === id) state.selEdge = null;
+  renderEdges();
+  save();
+}
+function duplicateNode(id) {
+  const n = getNode(id);
+  if (!n) return;
+  const copy = JSON.parse(JSON.stringify(n));
+  copy.id = uid(n.type[0]);
+  copy.x = n.x + 40;
+  copy.y = n.y + 60;
+  copy.name = n.name + ' (نسخة)';
+  current().nodes.push(copy);
+  renderAll();
+  select(copy.id);
+  save();
+}
+
+/* ===== geometry ===== */
+const NODE_W = 150, TILE_X = 41, TILE_CY = 34, TILE_H = 68;
+function inPos(n) { return { x: n.x + TILE_X, y: n.y + TILE_CY }; }
+function outPos(n, port) {
+  return { x: n.x + NODE_W - 41, y: n.y + TILE_CY + (port ? 28 : 0) };
+}
+function edgePath(a, b) {
+  const dx = Math.max(50, Math.min(190, Math.abs(a.x - b.x) * 0.55));
+  return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+}
+
+/* ===== rendering ===== */
+function renderRail() {
+  const rail = $('#rail');
+  const groups = [
+    { title: 'الأساسية', types: ['trigger', 'filter', 'code'] },
+    { title: 'المعالجة', types: ['set', 'condition', 'loop', 'delay'] },
+    { title: 'الاتصال', types: ['http', 'notification'] }
+  ];
+  const gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+  rail.innerHTML = '<div class="rail-vert">العُقد</div>' + groups.map((g) => `
+    <div class="rail-group">
+      <div class="rail-title">${esc(g.title)}</div>
+      ${g.types.map((t) => `
+        <button class="rail-btn" data-add="${t}" title="${esc(TYPES[t].label + ' — ' + TYPES[t].en)}" style="--c:${TYPES[t].color}">
+          <svg viewBox="0 0 24 24">${ICON[t]}</svg><span>${esc(TYPES[t].label)}</span>
+        </button>`).join('')}
+    </div>`).join('') + `
+    <div class="rail-bottom">
+      <button class="rail-btn" id="railTemplates" title="القوالب الجاهزة"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+      <button class="rail-btn" id="railHelp" title="مساعدة واختصارات"><svg viewBox="0 0 24 24">${gear}</svg></button>
+    </div>`;
+}
+
+function nodeHTML(n) {
+  const t = TYPES[n.type] || { label: n.type, en: n.type, color: '#8b5cf6', outs: 1 };
+  const outs = t.outs || 1;
+  return `
+    <div class="node" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;--c:${t.color}">
+      <div class="tile">
+        <svg viewBox="0 0 24 24">${ICON[n.type] || ''}</svg>
+      </div>
+      <div class="badge"></div>
+      <div class="port in" data-port="in" title="دخل"></div>
+      <div class="port out" data-port="out" data-p="0" title="${esc((t.outsLabel && t.outsLabel[0]) || 'خرج')}"></div>
+      ${outs > 1 ? `<div class="port out p2" data-port="out" data-p="1" title="${esc(t.outsLabel[1] || 'خرج 2')}"></div>` : ''}
+      <div class="label">
+        <span class="n1">${esc(t.label)}:</span>
+        <span class="n2">${esc(nodeName(n))}</span>
+      </div>
+    </div>`;
+}
+
+function renderNodes() {
+  const wf = current();
+  const layer = $('#nodeLayer');
+  if (!wf) { layer.innerHTML = ''; return; }
+  layer.innerHTML = wf.nodes.map(nodeHTML).join('');
+  const sel = state.sel && wf.nodes.some((n) => n.id === state.sel) ? state.sel : null;
+  state.sel = sel;
+  if (sel) {
+    const el = layer.querySelector(`.node[data-id="${sel}"]`);
+    if (el) el.classList.add('sel');
+  }
+  if (state.selEdge) {
+    const e = layer.querySelector(`.node[data-id="${state.selEdge}"]`);
+    if (e) e.classList.add('sel');
+  }
+  $('#emptyState').classList.toggle('hide', wf.nodes.length > 0);
+  renderEdgeUI();
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+function ensureMarker(color) {
+  const svg = $('#edges');
+  const id = 'arw-' + String(color).replace('#', '');
+  if (svg.querySelector('#' + id)) return id;
+  let defs = svg.querySelector('defs');
+  if (!defs) { defs = document.createElementNS(SVGNS, 'defs'); svg.insertBefore(defs, svg.firstChild); }
+  const m = document.createElementNS(SVGNS, 'marker');
+  m.setAttribute('id', id);
+  m.setAttribute('viewBox', '0 0 10 10');
+  m.setAttribute('refX', '10'); m.setAttribute('refY', '5');
+  m.setAttribute('markerWidth', '5.5'); m.setAttribute('markerHeight', '5.5');
+  m.setAttribute('orient', 'auto-start-reverse');
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+  path.setAttribute('fill', color);
+  m.appendChild(path);
+  defs.appendChild(m);
+  return id;
+}
+
+let edgeEls = new Map();
+function renderEdges() {
+  const wf = current();
+  const svg = $('#edges');
+  if (!wf) { svg.innerHTML = ''; edgeEls.clear(); return; }
+  const keep = new Set();
+  wf.edges.forEach((e) => {
+    const a = wf.nodes.find((n) => n.id === e.from);
+    const b = wf.nodes.find((n) => n.id === e.to);
+    if (!a || !b) return;
+    keep.add(e.id);
+    let pack = edgeEls.get(e.id);
+    if (!pack) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'edge');
+      g.dataset.id = e.id;
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      hit.setAttribute('class', 'edge-hit');
+      const glow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      glow.setAttribute('class', 'edge-glow');
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('class', 'edge-line');
+      const color = (TYPES[a.type] || {}).color || '#8b5cf6';
+      glow.setAttribute('stroke', color);
+      line.setAttribute('stroke', color);
+      line.setAttribute('marker-end', 'url(#' + ensureMarker(color) + ')');
+      g.appendChild(hit); g.appendChild(glow); g.appendChild(line);
+      svg.appendChild(g);
+      pack = { g, hit, glow, line };
+      edgeEls.set(e.id, pack);
+    }
+    const d = edgePath(outPos(a, e.port || 0), inPos(b));
+    pack.hit.setAttribute('d', d);
+    pack.glow.setAttribute('d', d);
+    pack.line.setAttribute('d', d);
+    pack.g.classList.toggle('sel', state.selEdge === e.id);
+  });
+  edgeEls.forEach((pack, id) => {
+    if (!keep.has(id)) { pack.g.remove(); edgeEls.delete(id); }
+  });
+  renderEdgeUI();
+}
+
+function renderEdgeUI() {
+  const wf = current();
+  let ui = $('#edgeUI');
+  if (!ui) {
+    ui = document.createElement('div');
+    ui.id = 'edgeUI';
+    $('#nodeLayer').appendChild(ui);
+  }
+  if (!wf) { ui.innerHTML = ''; return; }
+  ui.innerHTML = wf.edges.map((e) => {
+    const a = wf.nodes.find((n) => n.id === e.from);
+    const b = wf.nodes.find((n) => n.id === e.to);
+    if (!a || !b) return '';
+    const p1 = outPos(a, e.port || 0), p2 = inPos(b);
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    return `<div class="edge-del ${state.selEdge === e.id ? 'del-visible' : ''}" data-edge="${e.id}" style="left:${mx}px;top:${my}px" title="حذف السهم">×</div>`;
+  }).join('');
+}
+
+function renderAll() {
+  renderNodes();
+  renderEdges();
+  renderMeta();
+  renderInspector();
+}
+
+function renderMeta() {
+  const wf = current();
+  if (!wf) return;
+  $('#wfTitleText').textContent = wf.name;
+  $('#wfMeta').innerHTML = `
+    <span class="pill"><i></i>${wf.nodes.length} عقدة</span>
+    <span class="pill">${wf.edges.length} سهم</span>
+    <span class="pill" id="saveState">محفوظ</span>`;
+}
+
+function applyView() {
+  const w = $('#world');
+  w.style.transform = `translate(${state.view.x}px, ${state.view.y}px) scale(${state.view.scale})`;
+  $('#zoomVal').textContent = Math.round(state.view.scale * 100) + '%';
+}
+
+/* ==========================================================================
+   Part 2: inspector, canvas interactions, modals, templates
+   ========================================================================== */
+
+const FIELDS = {
+  trigger: [
+    { k: 'mode', l: 'طريقة التشغيل', t: 'select', rerender: true, opts: [['manual', 'يدوي — زر التشغيل'], ['timer', 'مؤقت — كل مدة'], ['webhook', 'Webhook — رابط تشغيل']] },
+    { k: 'intervalSec', l: 'المدة (ثانية)', t: 'number', min: 5, show: (p) => p.mode === 'timer', help: 'أقل مدة 5 ثواني. المؤقت شغّال طول ما الصفحة مفتوحة.' },
+    { k: 'payload', l: 'بيانات الدخل (JSON)', t: 'textarea', show: (p) => p.mode !== 'timer', help: 'بتوصل للعُقد اللي بعدها كـ $json. للـWebhook: البيانات بتتبعت في الرابط.' }
+  ],
+  filter: [
+    { k: 'field', l: 'التعبير', t: 'text', ph: '$json.status', help: 'تعبير JS على العنصر الحالي: $json.status أو $json.body.items' },
+    { k: 'op', l: 'المقارنة', t: 'select', opts: OPS },
+    { k: 'value', l: 'القيمة', t: 'text', ph: '200' }
+  ],
+  condition: [
+    { k: 'field', l: 'التعبير', t: 'text', ph: '$json.ok', help: 'لو تحقّق يمشي من «تحقّق»، وإلا من «غير ذلك».' },
+    { k: 'op', l: 'المقارنة', t: 'select', opts: OPS },
+    { k: 'value', l: 'القيمة', t: 'text', ph: 'true' }
+  ],
+  code: [
+    { k: 'code', l: 'كود JavaScript', t: 'code', help: 'المتغيرات المتاحة: items (مصفوفة {json}) — ترجّع مصفوفة أو كائن. يدعم await و fetch.' }
+  ],
+  http: [
+    { k: 'method', l: 'الطريقة', t: 'select', rerender: true, opts: [['GET', 'GET'], ['POST', 'POST'], ['PUT', 'PUT'], ['DELETE', 'DELETE']] },
+    { k: 'url', l: 'الرابط', t: 'text', ph: 'https://api.example.com/data' },
+    { k: 'headers', l: 'Headers (JSON)', t: 'textarea' },
+    { k: 'body', l: 'Body', t: 'textarea', show: (p) => p.method !== 'GET', help: 'نص أو JSON. ممكن تستخدم {{$json.field}}' },
+    { k: 'timeout', l: 'مهلة الانتظار (ms)', t: 'number', min: 1000 },
+    { k: 'splitArray', l: 'كل عنصر في المصفوفة يبقى عنصر لوحده', t: 'check' }
+  ],
+  set: [
+    { k: 'fields', l: 'الحقول', t: 'rows', help: 'كل قيمة تعبير JS: new Date().toISOString() أو $json.name + " ✓"' },
+    { k: 'keep', l: 'احتفظ بحقول الدخل', t: 'check' }
+  ],
+  loop: [
+    { k: 'array', l: 'تعبير المصفوفة', t: 'text', ph: '$json.items', help: 'المسار لمصفوفة جوّه العنصر الحالي.' },
+    { k: 'max', l: 'أقصى عدد عناصر', t: 'number', min: 1, help: 'حد أمان لمنع الدوران الطويل.' },
+    { k: 'delayMs', l: 'تأخير بين العناصر (ms)', t: 'number', min: 0 }
+  ],
+  delay: [{ k: 'ms', l: 'المدة (ms)', t: 'number', min: 0, help: 'بحد أقصى 30000 ms.' }],
+  notification: [
+    { k: 'title', l: 'العنوان', t: 'text' },
+    { k: 'message', l: 'النص', t: 'textarea', help: 'ممكن تستخدم {{$json.field}} جوه النص.' },
+    { k: 'level', l: 'النوع', t: 'select', opts: [['success', 'نجاح'], ['info', 'معلومة'], ['warn', 'تحذير'], ['error', 'خطأ']] }
+  ]
+};
+
+function select(id) {
+  state.sel = id;
+  state.selEdge = null;
+  $$('.node').forEach((el) => el.classList.toggle('sel', el.dataset.id === id));
+  renderInspector();
+}
+function selectEdge(id) {
+  state.selEdge = id;
+  state.sel = null;
+  $$('.node').forEach((el) => el.classList.remove('sel'));
+  $$('.edge').forEach((g) => g.classList.toggle('sel', g.dataset.id === id));
+  renderEdgeUI();
+  renderInspector();
+}
+
+/* ===== inspector ===== */
+function renderInspector() {
+  const head = $('#inspHead');
+  const body = $('#inspBody');
+  const foot = $('#inspFoot');
+  const node = state.sel ? getNode(state.sel) : null;
+
+  foot.innerHTML = `<button class="btn exec ${state.activeRun ? 'running' : ''}" id="execBtn">${state.activeRun ? 'إيقاف التنفيذ ■' : 'تشغيل الـworkflow ▶'}</button>`;
+
+  if (!node) {
+    head.innerHTML = '<div class="insp-top" style="--c:#8b5cf6"><div class="insp-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div class="insp-name"><div class="insp-title" style="font-weight:700;font-size:13.5px;padding:3px 0">إعدادات العقدة</div><div class="insp-type">اختار عقدة من الكانفاس</div></div></div>';
+    body.innerHTML = `<div class="insp-empty"><div>
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+      <div>اختار عقدة من الكانفاس<br>لتعديل إعداداتها ومشاهدة ناتجها</div>
+    </div></div>`;
+    return;
+  }
+  const t = TYPES[node.type] || { label: node.type, en: node.type, color: '#8b5cf6' };
+  const st = lastStepFor(node.id);
+  const stChip = !st ? '<span class="status-chip">لم تُنفَّذ</span>'
+    : st.status === 'error' ? '<span class="status-chip err">فشلت</span>'
+      : '<span class="status-chip ok">نجحت</span>';
+
+  head.innerHTML = `
+    <div class="insp-top" style="--c:${t.color}">
+      <div class="insp-icon"><svg viewBox="0 0 24 24">${ICON[node.type] || ''}</svg></div>
+      <div class="insp-name">
+        <div class="insp-title" style="font-weight:700;font-size:13.5px;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(node.name)}</div>
+        <div class="insp-type">${esc(t.label)} · ${esc(t.en)} ${stChip}</div>
+      </div>
+      <div class="insp-actions">
+        <button class="btn" id="inspRunFrom" title="تشغيل من هنا">▶</button>
+        <button class="btn" id="inspDup" title="تكرار">⧉</button>
+        <button class="btn danger" id="inspDel" title="حذف">✕</button>
+      </div>
+    </div>`;
+
+  if (state.inspTab === 'settings') {
+    body.innerHTML = `
+      <div class="sec"><h4>الاسم</h4>
+        <input id="nodeNameInput" value="${esc(node.name)}" spellcheck="false"
+          style="width:100%;background:#0a0a12;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px">
+      </div>
+      <div class="sec"><h4>المعاملات</h4>${renderFields(node, t)}</div>
+      <div class="sec"><h4>ناتج JSON</h4>
+        ${st ? `<div class="json-view" style="max-height:230px">${st.status === 'error' ? esc(st.error) : (st.output == null ? 'لا يوجد ناتج' : highlightJSON(st.output))}</div>`
+      : `<div class="json-view" style="color:#5f5f78">لم تُنفَّذ بعد — شغّل الـworkflow الأول</div>`}
+      </div>`;
+  } else {
+    body.innerHTML = `
+      <div class="sec"><h4>معاملات العقدة (JSON)</h4>
+        <div class="json-view" style="max-height:60vh">${highlightJSON(node.params)}</div>
+      </div>
+      <div class="sec"><h4>آخر دخل</h4>
+        <div class="json-view" style="max-height:180px">${st ? highlightJSON(st.input) : '—'}</div>
+      </div>`;
+  }
+}
+
+function renderFields(node, t) {
+  const defs = FIELDS[node.type] || [];
+  let html = '';
+  defs.forEach((f) => {
+    if (f.show && !f.show(node.params)) return;
+    const v = node.params[f.k];
+    if (f.t === 'select') {
+      html += `<div class="field"><label>${esc(f.l)}</label><select data-p="${f.k}" ${f.rerender ? 'data-rerender="1"' : ''}>
+        ${f.opts.map(([val, lab]) => `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(lab)}</option>`).join('')}
+      </select></div>`;
+    } else if (f.t === 'textarea') {
+      html += `<div class="field"><label>${esc(f.l)}</label><textarea data-p="${f.k}" rows="3" placeholder="${esc(f.ph || '')}">${esc(v == null ? '' : v)}</textarea>
+        ${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</div>`;
+    } else if (f.t === 'code') {
+      html += `<div class="field"><label>${esc(f.l)} <span class="hint">JS</span></label><textarea class="code" data-p="${f.k}" spellcheck="false">${esc(v == null ? '' : v)}</textarea>
+        ${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</div>`;
+    } else if (f.t === 'check') {
+      html += `<div class="field check"><input type="checkbox" id="chk_${f.k}" data-p="${f.k}" ${v ? 'checked' : ''}><label for="chk_${f.k}">${esc(f.l)}</label></div>`;
+    } else if (f.t === 'rows') {
+      const rows = Array.isArray(v) ? v : [];
+      html += `<div class="field"><label>${esc(f.l)} <span class="hint">${rows.length} حقل</span></label>
+        <div class="rows" id="setRows">
+          ${rows.map((r, i) => `<div class="row-item">
+            <input type="text" class="row-k" data-i="${i}" value="${esc(r.key)}" placeholder="اسم الحقل">
+            <input type="text" class="row-v" data-i="${i}" value="${esc(r.value)}" placeholder="القيمة / تعبير" dir="ltr">
+            <button class="del" data-delrow="${i}" title="حذف">×</button>
+          </div>`).join('')}
+        </div>
+        <button class="btn" id="addRow" style="margin-top:7px;width:100%;justify-content:center">+ إضافة حقل</button>
+        ${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</div>`;
+    } else {
+      html += `<div class="field"><label>${esc(f.l)}</label><input type="${f.t === 'number' ? 'number' : 'text'}" data-p="${f.k}" value="${esc(v == null ? '' : v)}" placeholder="${esc(f.ph || '')}" ${f.t === 'number' ? `min="${f.min == null ? '' : f.min}"` : ''} dir="${f.t === 'text' && /^\$|^new |\+|\?/.test(String(v || '')) ? 'ltr' : 'auto'}">
+        ${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</div>`;
+    }
+  });
+  if (!defs.length) html = '<div class="insp-empty">مفيش إعدادات لهذه العقدة</div>';
+  return html;
+}
+
+function bindInspector() {
+  const insp = $('#inspector');
+
+  insp.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.id === 'nodeNameInput') {
+      const n = getNode(state.sel);
+      if (n) { n.name = el.value; const lab = $(`.node[data-id="${n.id}"] .n1`); if (lab) lab.textContent = el.value; save(); }
+      return;
+    }
+    const p = el.dataset.p;
+    const n = getNode(state.sel);
+    if (!n || p == null) return;
+    if (el.type === 'checkbox') n.params[p] = el.checked;
+    else if (el.type === 'number') n.params[p] = el.value === '' ? 0 : Number(el.value);
+    else n.params[p] = el.value;
+    save();
+  });
+
+  insp.addEventListener('change', (e) => {
+    const el = e.target;
+    const n = getNode(state.sel);
+    if (!n) return;
+    if (el.classList.contains('row-k') || el.classList.contains('row-v')) {
+      const i = Number(el.dataset.i);
+      if (Array.isArray(n.params.fields) && n.params.fields[i]) {
+        n.params.fields[i][el.classList.contains('row-k') ? 'key' : 'value'] = el.value;
+        save();
+      }
+      return;
+    }
+    if (el.dataset.p && el.dataset.rerender) {
+      renderInspector();
+      if (n.type === 'trigger') syncTimers();
+    }
+  });
+
+  insp.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'inspDel') { const id = state.sel; select(null); deleteNode(id); toast('تم حذف العقدة', 'info'); }
+    else if (t.id === 'inspDup') { duplicateNode(state.sel); toast('تم تكرار العقدة', 'info'); }
+    else if (t.id === 'inspRunFrom') { runFromNode(state.sel); }
+    else if (t.id === 'inspHook') {
+      const n = getNode(state.sel);
+      if (!n) return;
+      const url = webhookUrl(n);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => toast('تم نسخ رابط التشغيل', 'success'), () => toast(url, 'info', 9000));
+      } else { toast(url, 'info', 9000); }
+    }
+    else if (t.id === 'addRow') {
+      const n = getNode(state.sel);
+      if (!n) return;
+      if (!Array.isArray(n.params.fields)) n.params.fields = [];
+      n.params.fields.push({ key: 'field' + (n.params.fields.length + 1), value: '' });
+      renderInspector(); save();
+    } else if (t.dataset.delrow != null) {
+      const n = getNode(state.sel);
+      if (!n) return;
+      n.params.fields.splice(Number(t.dataset.delrow), 1);
+      renderInspector(); save();
+    }
+  });
+
+  $$('#inspTabs .insp-tab').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.inspTab = b.dataset.itab;
+      $$('#inspTabs .insp-tab').forEach((x) => x.classList.toggle('active', x === b));
+      renderInspector();
+    });
+  });
+}
+
+/* ===== JSON view ===== */
+function highlightJSON(v) {
+  let s;
+  try { s = typeof v === 'string' ? v : JSON.stringify(v, null, 2); } catch (e) { s = String(v); }
+  if (s == null) s = 'null';
+  if (s.length > 20000) s = s.slice(0, 20000) + '\n… (تم الاختصار)';
+  return esc(s)
+    .replace(/(&quot;(?:\\.|[^&\\])*?&quot;)(\s*:)/g, '<span class="json-key">$1</span>$2')
+    .replace(/:\s*(&quot;(?:\\.|[^&\\])*?&quot;)/g, ': <span class="json-str">$1</span>')
+    .replace(/\b(true|false)\b/g, '<span class="json-bool">$1</span>')
+    .replace(/\bnull\b/g, '<span class="json-null">null</span>');
+}
+
+/* ===== toasts ===== */
+function toast(msg, type, ms) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || 'info');
+  const ico = { success: '✓', error: '✕', warn: '!', info: 'i' }[type || 'info'];
+  el.innerHTML = `<div class="ico">${ico}</div><div>${esc(msg)}</div>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = '.25s'; setTimeout(() => el.remove(), 260); }, ms || 3200);
+}
+
+/* ===== modals ===== */
+function openOverlay(id) { $('#' + id).classList.add('open'); }
+function closeOverlay(id) { $('#' + id).classList.remove('open'); }
+$$('[data-close]').forEach((b) => b.addEventListener('click', () => closeOverlay(b.dataset.close)));
+$$('.overlay').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o) o.classList.remove('open'); }));
+
+/* ===== canvas interactions ===== */
+function toWorld(cx, cy) {
+  const r = $('#canvas').getBoundingClientRect();
+  return { x: (cx - r.left - state.view.x) / state.view.scale, y: (cy - r.top - state.view.y) / state.view.scale };
+}
+
+function bindCanvas() {
+  const canvas = $('#canvas');
+  const world = $('#world');
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const port = e.target.closest('.port');
+    const nodeEl = e.target.closest('.node');
+    const delBtn = e.target.closest('.edge-del');
+    if (delBtn) { deleteEdge(delBtn.dataset.edge); return; }
+    if (port && port.dataset.port === 'out' && nodeEl) {
+      e.preventDefault(); e.stopPropagation();
+      const id = nodeEl.dataset.id;
+      const n = getNode(id);
+      state.connecting = { from: id, port: Number(port.dataset.p || 0) };
+      const p = outPos(n, Number(port.dataset.p || 0));
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.id = 'tempEdge';
+      $('#edges').appendChild(path);
+      const start = { x: p.x, y: p.y };
+      const move = (ev) => {
+        const w = toWorld(ev.clientX, ev.clientY);
+        path.setAttribute('d', edgePath(start, w));
+      };
+      const up = (ev) => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        path.remove();
+        const el = document.elementFromPoint(ev.clientX, ev.clientY);
+        const target = el && el.closest('.node');
+        if (target && target.dataset.id !== id) addEdge(id, target.dataset.id, Number(port.dataset.p || 0));
+        state.connecting = null;
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      return;
+    }
+    if (nodeEl) {
+      e.preventDefault();
+      const id = nodeEl.dataset.id;
+      select(id);
+      const n = getNode(id);
+      const start = { x: e.clientX, y: e.clientY, nx: n.x, ny: n.y };
+      let moved = false;
+      const move = (ev) => {
+        const dx = (ev.clientX - start.x) / state.view.scale;
+        const dy = (ev.clientY - start.y) / state.view.scale;
+        if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+        n.x = Math.round(start.nx + dx);
+        n.y = Math.round(start.ny + dy);
+        nodeEl.style.left = n.x + 'px';
+        nodeEl.style.top = n.y + 'px';
+        if (moved) refreshEdgeGeometry();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        if (moved) { renderEdges(); renderEdgeUI(); save(); }
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      return;
+    }
+    // pan or clear selection
+    if (e.target.closest('#edgeUI')) return;
+    if (e.target.closest('.edge-hit')) return;
+    select(null); selectEdgeClear();
+    canvas.classList.add('panning');
+    const start = { x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y };
+    let moved = false;
+    const move = (ev) => {
+      const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      state.view.x = start.vx + dx;
+      state.view.y = start.vy + dy;
+      applyView();
+    };
+    const up = () => {
+      canvas.classList.remove('panning');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  });
+
+  canvas.addEventListener('click', (e) => {
+    const hit = e.target.closest('.edge-hit');
+    if (hit) {
+      const g = hit.closest('.edge');
+      if (g) selectEdge(g.dataset.id);
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const before = { x: (mx - state.view.x) / state.view.scale, y: (my - state.view.y) / state.view.scale };
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    state.view.scale = clamp(state.view.scale * factor, 0.3, 2.2);
+    state.view.x = mx - before.x * state.view.scale;
+    state.view.y = my - before.y * state.view.scale;
+    applyView();
+  }, { passive: false });
+
+  function refreshEdgeGeometry() {
+    const wf = current();
+    if (!wf) return;
+    wf.edges.forEach((e) => {
+      const pack = edgeEls.get(e.id);
+      const a = wf.nodes.find((n) => n.id === e.from);
+      const b = wf.nodes.find((n) => n.id === e.to);
+      if (!pack || !a || !b) return;
+      const d = edgePath(outPos(a, e.port || 0), inPos(b));
+      pack.hit.setAttribute('d', d); pack.glow.setAttribute('d', d); pack.line.setAttribute('d', d);
+    });
+  }
+}
+
+function selectEdgeClear() {
+  state.selEdge = null;
+  $$('.edge').forEach((g) => g.classList.remove('sel'));
+  renderEdgeUI();
+  renderInspector();
+}
+
+function bindKeys() {
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); toast('تم الحفظ', 'success', 1400); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runWorkflow({ reason: 'keyboard' }); return; }
+    if (typing) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (state.sel) { const id = state.sel; select(null); deleteNode(id); }
+      else if (state.selEdge) { deleteEdge(state.selEdge); }
+    }
+    if (e.key === 'Escape') { select(null); selectEdgeClear(); }
+  });
+}
+
+/* ===== templates ===== */
+const TEMPLATES = [
+  {
+    id: 'price',
+    name: 'تنبيه عند تغيّر السعر',
+    desc: 'يجيب سعر البيتكوين من CoinGecko، يقارنه بآخر سعر محفوظ، وينبّهك لو اتغير.',
+    nodes: [
+      { type: 'trigger', name: 'تشغيل يدوي', x: 1000, y: 210, params: { mode: 'manual', payload: '{}' } },
+      { type: 'http', name: 'سعر البيتكوين', x: 790, y: 210, params: { method: 'GET', url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', headers: '{\n  "Accept": "application/json"\n}', body: '', timeout: 15000, splitArray: false } },
+      { type: 'code', name: 'قارن بالسعر القديم', x: 580, y: 210, params: { code: "const price = items[0] && items[0].json.body && items[0].json.body.bitcoin ? items[0].json.body.bitcoin.usd : null;\nconst key = 'kiraflow:lastPrice';\nconst prev = Number(localStorage.getItem(key) || 0);\nif (price != null) localStorage.setItem(key, String(price));\nreturn [{ json: {\n  price,\n  prev: prev || null,\n  diff: prev ? price - prev : 0,\n  changed: prev ? price !== prev : true\n} }];" } },
+      { type: 'condition', name: 'السعر اتغير؟', x: 370, y: 210, params: { field: '$json.changed', op: '==', value: 'true' } },
+      { type: 'notification', name: 'تنبيه التغيير', x: 160, y: 140, params: { title: 'تغيّر سعر البيتكوين', message: 'السعر دلوقتي {{$json.price}} دولار (كان {{$json.prev}})', level: 'success' } },
+      { type: 'notification', name: 'السعر ثابت', x: 160, y: 320, params: { title: 'لا تغيير', message: 'السعر لسه {{$json.price}} دولار', level: 'info' } }
+    ],
+    edges: [['n0', 'n1', 0], ['n1', 'n2', 0], ['n2', 'n3', 0], ['n3', 'n4', 0], ['n3', 'n5', 1]]
+  },
+  {
+    id: 'sync',
+    name: 'مزامنة بيانات',
+    desc: 'Webhook بيستقبل قائمة عناصر، يضيف حقول مزامنة، يلفّ على كل عنصر ويعالجه، وبعدين يلخّص.',
+    nodes: [
+      { type: 'trigger', name: 'Webhook', x: 1180, y: 200, params: { mode: 'webhook', payload: '{\n  "items": [\n    { "id": 1, "name": "أحمد", "email": "ahmed@example.com" },\n    { "id": 2, "name": "سارة", "email": "sara@example.com" },\n    { "id": 3, "name": "محمد", "email": "mohamed@example.com" }\n  ]\n}' } },
+      { type: 'set', name: 'أضف بيانات المزامنة', x: 970, y: 200, params: { fields: [{ key: 'syncedAt', value: 'new Date().toISOString()' }, { key: 'source', value: "'webhook'" }], keep: true } },
+      { type: 'loop', name: 'لكل عنصر', x: 760, y: 200, params: { array: '$json.items', max: 50, delayMs: 0 } },
+      { type: 'code', name: 'عالج العنصر', x: 550, y: 140, params: { code: "return items.map(it => ({ json: {\n  ...it.json,\n  nameUpper: String(it.json.name || '').toUpperCase(),\n  valid: !!it.json.email\n} }));" } },
+      { type: 'code', name: 'لخّص النتيجة', x: 340, y: 290, params: { code: "return [{ json: {\n  synced: items.length,\n  valid: items.filter(i => i.json.valid).length,\n  first: items[0] ? items[0].json : null,\n  at: new Date().toISOString()\n} }];" } },
+      { type: 'notification', name: 'تأكيد المزامنة', x: 140, y: 290, params: { title: 'تمت المزامنة', message: 'اتزامن {{$json.synced}} عنصر ({{$json.valid}} صالح)', level: 'success' } }
+    ],
+    edges: [['n0', 'n1', 0], ['n1', 'n2', 0], ['n2', 'n3', 0], ['n2', 'n4', 1], ['n4', 'n5', 0]]
+  },
+  {
+    id: 'monitor',
+    name: 'مراقبة موقع',
+    desc: 'كل 30 ثانية بيسأل GitHub API، ولو الرد 200 بيبعتلك إشعار إن كل حاجة تمام.',
+    nodes: [
+      { type: 'trigger', name: 'كل 30 ثانية', x: 1000, y: 220, params: { mode: 'timer', intervalSec: 30, payload: '{}' } },
+      { type: 'http', name: 'افحص الرد', x: 790, y: 220, params: { method: 'GET', url: 'https://api.github.com/repos/kiraorganization/kiraorganization.github.io', headers: '{\n  "Accept": "application/json"\n}', body: '', timeout: 12000, splitArray: false } },
+      { type: 'filter', name: 'الرد سليم؟', x: 580, y: 220, params: { field: '$json.status', op: '==', value: '200' } },
+      { type: 'notification', name: 'إشعار الحالة', x: 370, y: 220, params: { title: 'الموقع شغّال', message: 'الرد {{$json.status}} — آخر فحص {{$now}}', level: 'success' } }
+    ],
+    edges: [['n0', 'n1', 0], ['n1', 'n2', 0], ['n2', 'n3', 0]]
+  }
+];
+
+function loadTemplate(id) {
+  const tpl = TEMPLATES.find((t) => t.id === id);
+  if (!tpl) return;
+  const wf = current();
+  if (!wf) return;
+  wf.nodes = tpl.nodes.map((n) => ({
+    id: uid(n.type[0]), type: n.type, name: n.name, x: 1320 - n.x, y: n.y, params: JSON.parse(JSON.stringify(n.params))
+  }));
+  // rebuild edges by index order used in the template definition
+  wf.edges = [];
+  const idx = (ref) => Number(String(ref).replace(/\D/g, ''));
+  tpl.edges.forEach(([a, b, port]) => {
+    const from = wf.nodes[idx(a)] && wf.nodes[idx(a)].id;
+    const to = wf.nodes[idx(b)] && wf.nodes[idx(b)].id;
+    if (from && to) wf.edges.push({ id: uid('e'), from, to, port: port || 0 });
+  });
+  wf.name = tpl.name;
+  state.sel = null;
+  state.selEdge = null;
+  renderAll();
+  zoomFit();
+  if (wf.nodes[0]) select(wf.nodes[0].id);
+  saveNow();
+  syncTimers();
+  closeOverlay('ovTemplates');
+  toast('تم تحميل قالب: ' + tpl.name, 'success');
+}
+
+function renderTemplates() {
+  $('#tplGrid').innerHTML = TEMPLATES.map((t) => `
+    <button class="tpl" data-tpl="${t.id}">
+      <div class="tpl-ic"><svg viewBox="0 0 24 24">${ICON[t.nodes[0].type]}</svg></div>
+      <h4>${esc(t.name)}</h4>
+      <p>${esc(t.desc)}</p>
+      <div class="tpl-nodes">${t.nodes.length} عُقد · ${t.edges.length} أسهم</div>
+    </button>`).join('');
+  $('#tplGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tpl]');
+    if (b) loadTemplate(b.dataset.tpl);
+  });
+}
+
+/* ===== workflows modal ===== */
+function renderWorkflows() {
+  const list = $('#wfList');
+  list.innerHTML = state.db.workflows.map((w) => `
+    <div class="wf-item ${w.id === state.db.currentId ? 'cur' : ''}" data-wf="${w.id}">
+      <div class="wf-nm"><b>${esc(w.name)}</b><span>${w.nodes.length} عقدة · آخر تحديث ${new Date(w.updatedAt).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</span></div>
+      <button class="btn" data-open="${w.id}">فتح</button>
+    </div>`).join('');
+  list.onclick = (e) => {
+    const b = e.target.closest('[data-open]');
+    if (b) { switchWorkflow(b.dataset.open); closeOverlay('ovWorkflows'); }
+  };
+}
+
+function syncActiveToggle() {
+  const wf = current();
+  const box = $('#wfActive');
+  if (box && wf) { box.checked = wf.active !== false; $('#activeLabel').textContent = wf.active !== false ? 'مفعّل' : 'موقوف'; }
+}
+
+function switchWorkflow(id) {
+  state.db.currentId = id;
+  state.sel = null; state.selEdge = null;
+  state.runs = [];
+  renderLog();
+  renderAll();
+  syncActiveToggle();
+  zoomFit();
+  saveNow();
+  syncTimers();
+}
+
+/* ===== import / export ===== */
+function exportWorkflow() {
+  const wf = current();
+  if (!wf) return;
+  const data = { app: 'kira-flow', version: 1, name: wf.name, nodes: wf.nodes, edges: wf.edges, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (wf.name || 'workflow').replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('تم تصدير الـworkflow', 'success');
+}
+
+function importWorkflow(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (!data || !Array.isArray(data.nodes)) throw new Error('ملف غير صالح');
+      const wf = newWorkflow(data.name || 'workflow مستورد');
+      wf.nodes = data.nodes.map((n) => ({
+        id: n.id || uid('n'), type: TYPES[n.type] ? n.type : 'code', name: n.name || (TYPES[n.type] || {}).label || 'عقدة',
+        x: Number(n.x) || 200, y: Number(n.y) || 200,
+        params: Object.assign({}, (TYPES[n.type] || {}).defaults || {}, n.params || {})
+      }));
+      wf.edges = (data.edges || []).map((e) => ({ id: uid('e'), from: e.from, to: e.to, port: Number(e.port) || 0 }))
+        .filter((e) => wf.nodes.some((n) => n.id === e.from) && wf.nodes.some((n) => n.id === e.to));
+      state.db.workflows.push(wf);
+      state.db.currentId = wf.id;
+      renderAll(); renderWorkflows(); zoomFit(); saveNow(); syncTimers();
+      toast('تم استيراد ' + wf.nodes.length + ' عقدة', 'success');
+    } catch (err) {
+      toast('ملف JSON غير صالح: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================================
+   Part 3: execution engine, node runners, log UI, timers, boot
+   ========================================================================== */
+
+const AsyncFunction = Object.getPrototypeOf(async function () { }).constructor;
+
+function scopeOf(item, items) {
+  return {
+    $json: (item && item.json) || {},
+    $items: items || [],
+    $item: item || { json: {} },
+    $now: new Date().toISOString()
+  };
+}
+
+function evalExpr(expr, scope) {
+  const src = String(expr == null ? '' : expr).trim();
+  if (!src) return undefined;
+  if (/^[A-Za-z_$][\w$]*$/.test(src)) {
+    const j = scope.$json || {};
+    if (Object.prototype.hasOwnProperty.call(j, src)) return j[src];
+  }
+  try {
+    const fn = new Function('$json', '$items', '$now', '$item', 'return (' + src + ');');
+    return fn(scope.$json, scope.$items, scope.$now, scope.$item);
+  } catch (e) {
+    throw new Error('تعبير غير صالح «' + src + '»: ' + e.message);
+  }
+}
+
+function interpolate(str, scope) {
+  if (typeof str !== 'string') return str;
+  return str.replace(/\{\{([^}]+)\}\}/g, (m, expr) => {
+    try {
+      const v = evalExpr(expr.trim(), scope);
+      if (v == null) return '';
+      return typeof v === 'object' ? JSON.stringify(v) : String(v);
+    } catch (e) { return m; }
+  });
+}
+
+function testCondition(item, params, items) {
+  const scope = scopeOf(item, items);
+  const val = evalExpr(params.field || '$json', scope);
+  const op = params.op || '==';
+  const raw = params.value;
+  if (op === 'exists') return val !== undefined && val !== null;
+  if (op === 'notExists') return val === undefined || val === null;
+  if (op === 'truthy') return !!val;
+  if (op === 'contains') return String(val == null ? '' : val).indexOf(String(raw)) !== -1;
+  let a = val, b = raw;
+  const na = Number(val), nb = Number(raw);
+  const bothNum = val !== null && val !== '' && raw !== '' && !isNaN(na) && !isNaN(nb);
+  if (bothNum) { a = na; b = nb; }
+  else if (typeof val === 'boolean') { b = String(raw).toLowerCase() === 'true'; }
+  switch (op) {
+    case '==': return a === b;
+    case '!=': return a !== b;
+    case '>': return a > b;
+    case '<': return a < b;
+    case '>=': return a >= b;
+    case '<=': return a <= b;
+    default: return false;
+  }
+}
+
+function capJSON(v) {
+  try {
+    const s = JSON.stringify(v);
+    if (s === undefined) return null;
+    if (s.length > 60000) return { _truncated: true, preview: s.slice(0, 60000) };
+    return JSON.parse(s);
+  } catch (e) {
+    return { _error: 'قيمة غير قابلة للعرض' };
+  }
+}
+
+function asItems(v) {
+  if (Array.isArray(v)) {
+    return v.map((el) => (el && typeof el === 'object' && 'json' in el ? el : { json: el }));
+  }
+  if (v && typeof v === 'object') return [{ json: v }];
+  return [{ json: { value: v } }];
+}
+
+/* ===== node runners ===== */
+const RUNNERS = {
+  async trigger(node, items, ctx) {
+    const p = node.params || {};
+    let payload = {};
+    if (ctx.webhookPayload !== undefined && ctx.webhookNodeId === node.id) {
+      payload = ctx.webhookPayload;
+    } else if (p.mode === 'webhook' && ctx.webhookPayload !== undefined) {
+      payload = ctx.webhookPayload;
+    } else {
+      const raw = (p.payload || '').trim();
+      if (raw) {
+        try { payload = JSON.parse(raw); } catch (e) { throw new Error('بيانات الدخل مش JSON صالح: ' + e.message); }
+      }
+    }
+    const json = {
+      triggeredBy: p.mode || 'manual',
+      at: new Date().toISOString(),
+      payload: payload,
+      ...(payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {})
+    };
+    return [[{ json }]];
+  },
+
+  async filter(node, items) {
+    const p = node.params || {};
+    const passed = (items || []).filter((it) => testCondition(it, p, items));
+    return [passed];
+  },
+
+  async condition(node, items) {
+    const p = node.params || {};
+    const yes = [], no = [];
+    (items || []).forEach((it) => (testCondition(it, p, items) ? yes : no).push(it));
+    return [yes, no];
+  },
+
+  async code(node, items) {
+    const code = String((node.params || {}).code || '');
+    if (!code.trim()) throw new Error('مفيش كود في العقدة');
+    const fn = new AsyncFunction('items', '$json', '$items', '$now', 'console', 'fetch', 'localStorage', code);
+    const now = new Date().toISOString();
+    const json0 = items && items[0] ? items[0].json : {};
+    let res;
+    try {
+      res = await fn(items || [], json0, items || [], now, console, (...a) => fetch(...a), window.localStorage);
+    } catch (e) {
+      throw new Error('خطأ في الكود: ' + (e && e.message ? e.message : e));
+    }
+    if (res === undefined || res === null) throw new Error('الكود لازم يرجّع مصفوفة أو كائن');
+    return [asItems(res)];
+  },
+
+  async http(node, items, ctx) {
+    const p = node.params || {};
+    const src = (items && items.length) ? items : [{ json: {} }];
+    const out = [];
+    for (const item of src) {
+      if (ctx.run.aborted) throw new Error('تم إيقاف التنفيذ');
+      const scope = scopeOf(item, items);
+      const url = String(interpolate(p.url || '', scope) || '').trim();
+      if (!url) throw new Error('الرابط فاضي');
+      let headers = {};
+      const rawHeaders = String(p.headers || '').trim();
+      if (rawHeaders) {
+        try { headers = JSON.parse(interpolate(rawHeaders, scope)); }
+        catch (e) { throw new Error('Headers مش JSON صالح'); }
+      }
+      const method = (p.method || 'GET').toUpperCase();
+      const opts = { method, headers, mode: 'cors', cache: 'no-store' };
+      if (method !== 'GET' && method !== 'HEAD' && p.body) {
+        opts.body = interpolate(String(p.body), scope);
+        if (!Object.keys(headers).some((h) => h.toLowerCase() === 'content-type')) {
+          opts.headers = Object.assign({ 'Content-Type': 'application/json' }, headers);
+        }
+      }
+      const ctrl = new AbortController();
+      const ms = clamp(Number(p.timeout) || 15000, 1000, 60000);
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      opts.signal = ctrl.signal;
+      let res;
+      const t0 = performance.now();
+      try {
+        res = await fetch(url, opts);
+      } catch (e) {
+        clearTimeout(timer);
+        if (e && e.name === 'AbortError') throw new Error('انتهت المهلة (' + ms + 'ms) قبل رد ' + url);
+        throw new Error('فشل الطلب إلى ' + url + ' — ' + (e && e.message ? e.message : e) + ' (لو الموقع مش بيسمح بـCORS من المتصفح، جرّب API بيدعم CORS)');
+      }
+      clearTimeout(timer);
+      const text = await res.text();
+      let body;
+      try { body = JSON.parse(text); } catch (e) { body = text.slice(0, 20000); }
+      const hdrs = {};
+      try { res.headers.forEach((v, k) => { hdrs[k] = v; }); } catch (e) { }
+      const meta = { status: res.status, ok: res.ok, url: res.url || url, ms: Math.round(performance.now() - t0), headers: hdrs };
+      if (p.splitArray && Array.isArray(body)) {
+        body.forEach((b) => out.push({ json: b && typeof b === 'object' ? b : { value: b } }));
+      } else {
+        out.push({ json: Object.assign({}, meta, { body }) });
+      }
+      if (!res.ok) {
+        // keep going: the item carries status for downstream Filter/Condition
+      }
+    }
+    return [out];
+  },
+
+  async set(node, items) {
+    const p = node.params || {};
+    const fields = Array.isArray(p.fields) ? p.fields : [];
+    const out = (items || []).map((it) => {
+      const scope = scopeOf(it, items);
+      const base = p.keep ? Object.assign({}, it.json) : {};
+      fields.forEach((f) => {
+        if (!f || !f.key) return;
+        let val;
+        try { val = evalExpr(f.value, scope); }
+        catch (e) { throw new Error('حقل «' + f.key + '»: ' + e.message); }
+        base[f.key] = val;
+      });
+      return { json: base };
+    });
+    return [out];
+  },
+
+  async delay(node, items, ctx) {
+    const ms = clamp(Number((node.params || {}).ms) || 0, 0, 30000);
+    const step = 100;
+    let waited = 0;
+    while (waited < ms) {
+      if (ctx.run.aborted) throw new Error('تم إيقاف التنفيذ');
+      await sleep(Math.min(step, ms - waited));
+      waited += step;
+    }
+    return [items || []];
+  },
+
+  async notification(node, items) {
+    const p = node.params || {};
+    const src = (items && items.length) ? items : [{ json: {} }];
+    const first = src[0];
+    const scope = scopeOf(first, items);
+    const title = interpolate(p.title || 'تنبيه', scope);
+    const message = interpolate(p.message || '', scope);
+    const level = p.level || 'success';
+    pushNotification({ title, message, level, at: Date.now() });
+    toast(message ? title + ' — ' + message : title, level, 5200);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body: message, icon: 'icon-192.png' }); } catch (e) { }
+    }
+    return [src.map((it) => ({ json: Object.assign({}, it.json, { notified: { title, message, level } }) }))];
+  }
+};
+
+const notifications = [];
+function pushNotification(n) {
+  notifications.unshift(n);
+  if (notifications.length > 50) notifications.pop();
+}
+
+/* ===== loop handling ===== */
+async function runLoopBody(node, items, ctx) {
+  const p = node.params || {};
+  const base = (items && items[0]) || { json: {} };
+  const scope = scopeOf(base, items);
+  let arr = evalExpr(p.array || '$json.items', scope);
+  if (!Array.isArray(arr)) throw new Error('تعبير الحلقة «' + (p.array || '$json.items') + '» مارجّعش مصفوفة');
+  const max = clamp(Number(p.max) || 50, 1, 200);
+  const list = arr.slice(0, max);
+  const delayMs = clamp(Number(p.delayMs) || 0, 0, 5000);
+  const collected = [];
+  const outs = current().edges.filter((e) => e.from === node.id && (e.port || 0) === 0);
+  for (let i = 0; i < list.length; i++) {
+    if (ctx.run.aborted) throw new Error('تم إيقاف التنفيذ');
+    if (i > 0 && delayMs) await sleep(delayMs);
+    for (const e of outs) {
+      const res = await execNode(e.to, [{ json: list[i] }], ctx, { iteration: i + 1, iterTotal: list.length });
+      if (Array.isArray(res)) collected.push(...res);
+    }
+  }
+  return collected;
+}
+
+/* ===== engine ===== */
+async function execNode(nodeId, items, ctx, meta) {
+  const wf = current();
+  const node = wf.nodes.find((n) => n.id === nodeId);
+  if (!node) return [];
+  if (ctx.run.aborted) throw new Error('تم إيقاف التنفيذ');
+  if (++ctx.steps > 600) throw new Error('تجاوزنا حد 600 خطوة — فيه حلقة لا نهائية؟');
+  if (++ctx.depth > 60) throw new Error('عمق التنفيذ كبير أوي');
+
+  const step = {
+    idx: ctx.run.steps.length + 1,
+    nodeId,
+    nodeName: nodeName(node),
+    type: node.type,
+    at: Date.now(),
+    ms: 0,
+    status: 'running',
+    input: capJSON(items || []),
+    output: null,
+    error: null,
+    iteration: (meta && meta.iteration) || 0,
+    iterTotal: (meta && meta.iterTotal) || 0
+  };
+  ctx.run.steps.push(step);
+  setNodeState(nodeId, 'run');
+  renderLog();
+
+  const t0 = performance.now();
+  let ports;
+  let followPorts = null;
+  try {
+    if (node.type === 'loop') {
+      const collected = await runLoopBody(node, items, ctx);
+      ports = [collected, collected];
+      followPorts = [1];
+      step.output = capJSON(collected);
+    } else {
+      const runner = RUNNERS[node.type];
+      if (!runner) throw new Error('نوع العقدة غير معروف: ' + node.type);
+      const res = await runner(node, items, ctx);
+      ports = Array.isArray(res) ? (Array.isArray(res[0]) ? res : [res]) : [res];
+      step.output = capJSON(ports.length > 1 ? { 'port0': ports[0], 'port1': ports[1] } : ports[0]);
+    }
+    step.status = 'ok';
+    step.ms = Math.round(performance.now() - t0);
+    setNodeState(nodeId, 'ok');
+  } catch (err) {
+    step.status = 'error';
+    step.ms = Math.round(performance.now() - t0);
+    step.error = (err && err.message) || String(err);
+    setNodeState(nodeId, 'err');
+    renderLog();
+    ctx.depth--;
+    throw err;
+  }
+
+  renderLog();
+  const wfNow = current();
+  const portIdx = followPorts || ports.map((_, i) => i);
+  for (const p of portIdx) {
+    const branchItems = ports[p] || [];
+    if (!branchItems.length) continue;
+    const outs = wfNow.edges.filter((e) => e.from === nodeId && (e.port || 0) === p);
+    for (const e of outs) {
+      await execNode(e.to, branchItems, ctx, meta);
+    }
+  }
+  ctx.depth--;
+  return ports[0] || [];
+}
+
+async function runWorkflow(opts) {
+  opts = opts || {};
+  const wf = current();
+  if (!wf) return;
+  if (state.activeRun) { toast('فيه تنفيذ شغّال بالفعل', 'warn'); return; }
+  if (!wf.nodes.length) { toast('الكانفاس فاضي — ضيف عقدة الأول', 'warn'); return; }
+  const run = {
+    id: ++state.runSeq,
+    kind: opts.reason || 'manual',
+    startedAt: Date.now(),
+    ms: 0,
+    aborted: false,
+    status: 'running',
+    steps: [],
+    wfName: wf.name,
+    error: null
+  };
+  state.runs.unshift(run);
+  if (state.runs.length > 30) state.runs.pop();
+  state.activeRun = run;
+  state.openRuns.add(run.id);
+  setRunning(true);
+  clearNodeStates();
+  openLog(true);
+  renderLog();
+  const ctx = { run, steps: 0, depth: 0, webhookPayload: opts.payload, webhookNodeId: opts.nodeId };
+  try {
+    if (opts.fromNodeId) {
+      const input = opts.input || [];
+      await execNode(opts.fromNodeId, input, ctx, null);
+    } else {
+      const starts = wf.nodes.filter((n) => n.type === 'trigger' || !wf.edges.some((e) => e.to === n.id));
+      if (!starts.length) throw new Error('مفيش عقدة بداية في الـworkflow');
+      for (const s of starts) {
+        await execNode(s.id, [], ctx, null);
+      }
+    }
+    run.status = 'success';
+    toast('تم التنفيذ بنجاح في ' + ((Date.now() - run.startedAt) / 1000).toFixed(1) + 'ث', 'success');
+  } catch (err) {
+    run.status = 'error';
+    run.error = (err && err.message) || String(err);
+    toast('التنفيذ وقف: ' + run.error, 'error', 6000);
+  }
+  run.ms = Date.now() - run.startedAt;
+  state.activeRun = null;
+  setRunning(false);
+  renderLog();
+  renderInspector();
+}
+
+function runFromNode(nodeId) {
+  const st = lastStepFor(nodeId);
+  if (!st) { toast('العقدة دي لسه ما اشتغلتش — شغّل الـworkflow الأول', 'warn'); return; }
+  runWorkflow({ reason: 'partial', fromNodeId: nodeId, input: st.input });
+}
+
+function lastStepFor(nodeId) {
+  for (const run of state.runs) {
+    for (let i = run.steps.length - 1; i >= 0; i--) {
+      if (run.steps[i].nodeId === nodeId) return run.steps[i];
+    }
+  }
+  return null;
+}
+
+function setNodeState(id, cls) {
+  const el = document.querySelector(`.node[data-id="${id}"]`);
+  if (!el) return;
+  el.classList.remove('run', 'ok', 'err');
+  const badge = el.querySelector('.badge');
+  if (cls === 'run') el.classList.add('run');
+  else if (cls === 'ok') { el.classList.add('ok'); if (badge) badge.textContent = '✓'; }
+  else if (cls === 'err') { el.classList.add('err'); if (badge) badge.textContent = '✕'; }
+}
+function clearNodeStates() {
+  $$('.node').forEach((el) => { el.classList.remove('run', 'ok', 'err'); const b = el.querySelector('.badge'); if (b) b.textContent = ''; });
+  $$('.edge').forEach((g) => g.classList.remove('run'));
+}
+
+function setRunning(on) {
+  const b = $('#execBtn');
+  if (b) {
+    b.classList.toggle('running', on);
+    b.textContent = on ? 'إيقاف التنفيذ ■' : 'تشغيل الـworkflow ▶';
+  }
+  const st = $('#runStatus');
+  st.classList.toggle('show', on);
+  if (on) $('#runStatusText').textContent = 'جاري التنفيذ…';
+}
+
+/* ===== log UI ===== */
+function renderLog() {
+  const body = $('#logBody');
+  const count = $('#runCount');
+  count.textContent = state.runs.length;
+  $('#tabDot').style.display = state.runs.length ? 'inline-block' : 'none';
+  if (!state.runs.length) {
+    body.innerHTML = '<div class="log-empty">لسه مفيش تنفيذ. اضغط «تشغيل» وشوف كل عقدة بتشتغل إزاي — الدخل والخرج والوقت.</div>';
+    return;
+  }
+  body.innerHTML = state.runs.map((run) => {
+    const open = state.openRuns.has(run.id);
+    const okSteps = run.steps.filter((s) => s.status === 'ok').length;
+    const errSteps = run.steps.filter((s) => s.status === 'error').length;
+    const kindLabel = { manual: 'تشغيل يدوي', keyboard: 'تشغيل بالكيبورد', timer: 'مؤقت', webhook: 'Webhook', partial: 'إعادة تشغيل جزئي' }[run.kind] || 'تشغيل';
+    return `<div class="run-card ${open ? 'open' : ''}" data-run="${run.id}">
+      <div class="run-top" data-toggle-run="${run.id}">
+        <span class="run-dot ${run.status === 'running' ? 'run' : run.status === 'error' ? 'err' : 'ok'}"></span>
+        <span class="run-title">${esc(kindLabel)} #${run.id}</span>
+        <span class="run-sub">${new Date(run.startedAt).toLocaleTimeString('ar-EG')} · ${run.steps.length} خطوة · ${run.ms ? (run.ms / 1000).toFixed(2) + 'ث' : '…'}</span>
+        <span class="spacer"></span>
+        ${errSteps ? `<span class="run-sub" style="color:#fb7185">${errSteps} خطأ</span>` : okSteps ? `<span class="run-sub" style="color:#34d399">${okSteps} ناجحة</span>` : ''}
+      </div>
+      ${open ? `<div class="steps">
+        ${run.steps.map((s) => {
+          const key = run.id + ':' + s.idx;
+          const sopen = state.openSteps.has(key);
+          return `<div class="step ${sopen ? 'open' : ''}">
+            <div class="step-top" data-toggle-step="${key}">
+              <span class="step-idx">${s.idx}</span>
+              <span class="step-st ${s.status === 'ok' ? 'ok' : s.status === 'error' ? 'err' : 'skip'}"></span>
+              <span class="step-name">${esc(s.nodeName)}</span>
+              ${s.iteration ? `<span class="step-iter">تكرار ${s.iteration}/${s.iterTotal}</span>` : ''}
+              <span class="step-dur">${s.ms}ms</span>
+            </div>
+            ${sopen ? `<div class="step-body">
+              ${s.error ? `<div class="step-err">${esc(s.error)}</div>` : ''}
+              <div><div class="io-label"><span>الدخل</span></div><pre class="io-pre">${esc(JSON.stringify(s.input, null, 1))}</pre></div>
+              <div><div class="io-label"><span>الخرج</span><button class="btn" style="height:22px;font-size:10.5px;padding:0 8px" data-rerun="${s.nodeId}">▶ إعادة التشغيل من هنا</button></div>
+                <pre class="io-pre">${esc(JSON.stringify(s.output, null, 1))}</pre></div>
+            </div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function bindLog() {
+  $('#logBody').addEventListener('click', (e) => {
+    const rerun = e.target.closest('[data-rerun]');
+    if (rerun) { e.stopPropagation(); runFromNode(rerun.dataset.rerun); return; }
+    const step = e.target.closest('[data-toggle-step]');
+    if (step) {
+      const key = step.dataset.toggleStep;
+      if (state.openSteps.has(key)) state.openSteps.delete(key); else state.openSteps.add(key);
+      renderLog();
+      return;
+    }
+    const run = e.target.closest('[data-toggle-run]');
+    if (run) {
+      const id = Number(run.dataset.toggleRun);
+      if (state.openRuns.has(id)) state.openRuns.delete(id); else state.openRuns.add(id);
+      renderLog();
+    }
+  });
+  $('#logHead').addEventListener('click', (e) => {
+    if (e.target.closest('#logClear')) {
+      state.runs = []; state.openRuns.clear(); state.openSteps.clear(); renderLog(); renderInspector();
+      toast('تم مسح السجل', 'info');
+      return;
+    }
+    openLog(!$('#logPanel').classList.contains('open'));
+  });
+}
+
+function openLog(on) {
+  $('#logPanel').classList.toggle('open', !!on);
+  $('#logToggle').textContent = on ? '▾' : '▴';
+  $$('#mainTabs .tab').forEach((t) => t.classList.toggle('active', on ? t.dataset.tab === 'runs' : t.dataset.tab === 'canvas'));
+}
+
+/* ===== timers (schedule triggers) ===== */
+function syncTimers() {
+  Object.keys(state.timers).forEach((k) => { clearInterval(state.timers[k]); delete state.timers[k]; });
+  const wf = current();
+  if (!wf || wf.active === false) return;
+  wf.nodes.filter((n) => n.type === 'trigger' && n.params.mode === 'timer').forEach((n) => {
+    const sec = Math.max(5, Number(n.params.intervalSec) || 60);
+    state.timers[n.id] = setInterval(() => {
+      if (state.activeRun) return;
+      runWorkflow({ reason: 'timer', nodeId: n.id });
+    }, sec * 1000);
+  });
+}
+
+/* ===== webhook / url trigger ===== */
+function handleUrlRun() {
+  const params = new URLSearchParams(location.search);
+  const hook = params.get('hook');
+  const run = params.get('run');
+  const dataRaw = params.get('data');
+  if (!hook && !run) return;
+  if (run) {
+    const target = state.db.workflows.find((w) => w.id === run);
+    if (target && target.id !== state.db.currentId) {
+      state.db.currentId = target.id;
+      renderAll(); zoomFit();
+    }
+  }
+  let payload;
+  if (dataRaw) {
+    try { payload = JSON.parse(dataRaw); } catch (e) { payload = { raw: dataRaw }; }
+  }
+  setTimeout(() => {
+    runWorkflow({ reason: 'webhook', nodeId: hook || undefined, payload: payload === undefined ? {} : payload });
+  }, 400);
+}
+
+function webhookUrl(node) {
+  const wf = current();
+  const base = location.origin + location.pathname;
+  return base + '?run=' + encodeURIComponent(wf.id) + '&hook=' + encodeURIComponent(node.id) + '&data=' + encodeURIComponent('{"example":"value"}');
+}
+
+/* ===== zoom / fit ===== */
+function zoomFit() {
+  const wf = current();
+  const area = $('#canvas').getBoundingClientRect();
+  if (!wf || !wf.nodes.length) {
+    state.view = { x: 40, y: 30, scale: 1 };
+    applyView();
+    return;
+  }
+  const minX = Math.min(...wf.nodes.map((n) => n.x)) - 40;
+  const minY = Math.min(...wf.nodes.map((n) => n.y)) - 40;
+  const maxX = Math.max(...wf.nodes.map((n) => n.x + NODE_W)) + 40;
+  const maxY = Math.max(...wf.nodes.map((n) => n.y + 104)) + 40;
+  const w = maxX - minX, h = maxY - minY;
+  const scale = clamp(Math.min((area.width - 40) / w, (area.height - 40) / h, 1.25), 0.35, 1.25);
+  state.view.scale = scale;
+  state.view.x = (area.width - w * scale) / 2 - minX * scale;
+  state.view.y = (area.height - h * scale) / 2 - minY * scale;
+  applyView();
+}
+
+/* ===== title edit ===== */
+function startTitleEdit() {
+  const wf = current();
+  if (!wf) return;
+  const span = $('#wfTitleText');
+  const input = document.createElement('input');
+  input.value = wf.name;
+  input.style.cssText = 'background:#0a0a12;border:1px solid #8b5cf6;border-radius:6px;padding:2px 6px;font-size:13px;font-weight:600;width:220px;color:#fff';
+  span.replaceWith(input);
+  input.focus(); input.select();
+  const commit = () => {
+    const v = input.value.trim() || 'workflow جديد';
+    wf.name = v;
+    const s = document.createElement('span');
+    s.id = 'wfTitleText'; s.textContent = v;
+    input.replaceWith(s);
+    renderMeta();
+    saveNow();
+  };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = wf.name; input.blur(); } });
+}
+
+/* ===== UI bindings ===== */
+function bindUI() {
+  $('#rail').addEventListener('click', (e) => {
+    if (e.target.closest('#railTemplates')) { openOverlay('ovTemplates'); return; }
+    if (e.target.closest('#railHelp')) { openOverlay('ovHelp'); return; }
+    const b = e.target.closest('[data-add]');
+    if (!b) return;
+    const r = $('#canvas').getBoundingClientRect();
+    const c = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+    addNode(b.dataset.add, c.x - 75 + (Math.random() * 40 - 20), c.y - 40 + (Math.random() * 40 - 20));
+  });
+
+  $('#inspFoot').addEventListener('click', (e) => {
+    if (!e.target.closest('#execBtn')) return;
+    if (state.activeRun) { state.activeRun.aborted = true; toast('جاري الإيقاف…', 'warn'); }
+    else runWorkflow({ reason: 'manual' });
+  });
+
+  $('#btnShare').addEventListener('click', () => {
+    const wf = current();
+    if (!wf) return;
+    const url = location.origin + location.pathname + '?run=' + encodeURIComponent(wf.id);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => toast('تم نسخ رابط الـworkflow', 'success'), () => toast(url, 'info', 8000));
+    } else { toast(url, 'info', 8000); }
+  });
+
+  $('#wfActive').addEventListener('change', (e) => {
+    const wf = current();
+    if (!wf) return;
+    wf.active = e.target.checked;
+    $('#activeLabel').textContent = wf.active ? 'مفعّل' : 'موقوف';
+    syncTimers();
+    save();
+    toast(wf.active ? 'الـworkflow مفعّل' : 'الـworkflow موقوف', wf.active ? 'success' : 'info', 1600);
+  });
+
+  $('#btnBack').addEventListener('click', zoomFit);
+  $('#btnTemplates').addEventListener('click', () => openOverlay('ovTemplates'));
+  $('#emptyTemplates').addEventListener('click', () => openOverlay('ovTemplates'));
+  $('#emptyTrigger').addEventListener('click', () => {
+    const r = $('#canvas').getBoundingClientRect();
+    const c = toWorld(r.left + r.width / 2, r.top + r.height / 2);
+    addNode('trigger', c.x - 75, c.y - 40);
+  });
+  $('#btnHelp').addEventListener('click', () => openOverlay('ovHelp'));
+  $('#btnExport').addEventListener('click', exportWorkflow);
+  $('#btnImport').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importWorkflow(f);
+    e.target.value = '';
+  });
+  $('#wfTitleBtn').addEventListener('click', startTitleEdit);
+
+  $('#wfNew').addEventListener('click', () => {
+    const wf = newWorkflow('workflow ' + (state.db.workflows.length + 1));
+    state.db.workflows.push(wf);
+    switchWorkflow(wf.id);
+    renderWorkflows();
+    closeOverlay('ovWorkflows');
+    toast('تم إنشاء workflow جديد', 'success');
+  });
+  $('#wfDuplicate').addEventListener('click', () => {
+    const src = current();
+    if (!src) return;
+    const copy = JSON.parse(JSON.stringify(src));
+    copy.id = uid('wf');
+    copy.name = src.name + ' (نسخة)';
+    const map = {};
+    copy.nodes.forEach((n) => { const nid = uid(n.type[0]); map[n.id] = nid; n.id = nid; });
+    copy.edges.forEach((e) => { e.id = uid('e'); e.from = map[e.from]; e.to = map[e.to]; });
+    state.db.workflows.push(copy);
+    switchWorkflow(copy.id);
+    renderWorkflows();
+    closeOverlay('ovWorkflows');
+    toast('تم تكرار الـworkflow', 'success');
+  });
+  $('#wfDelete').addEventListener('click', () => {
+    if (state.db.workflows.length <= 1) { toast('لازم يفضل workflow واحد على الأقل', 'warn'); return; }
+    const id = state.db.currentId;
+    state.db.workflows = state.db.workflows.filter((w) => w.id !== id);
+    switchWorkflow(state.db.workflows[0].id);
+    renderWorkflows();
+    closeOverlay('ovWorkflows');
+    toast('تم الحذف', 'info');
+  });
+
+  $('#zoomIn').addEventListener('click', () => { state.view.scale = clamp(state.view.scale * 1.2, 0.3, 2.2); applyView(); });
+  $('#zoomOut').addEventListener('click', () => { state.view.scale = clamp(state.view.scale / 1.2, 0.3, 2.2); applyView(); });
+  $('#zoomFit').addEventListener('click', zoomFit);
+
+  $$('#mainTabs .tab').forEach((t) => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'runs') { openLog(true); return; }
+    if (t.dataset.tab === 'projects') { renderWorkflows(); openOverlay('ovWorkflows'); return; }
+    openLog(false);
+  }));
+
+  bindLog();
+  window.addEventListener('resize', () => applyView());
+}
+
+/* ===== boot ===== */
+function boot() {
+  const fresh = !localStorage.getItem(LS_KEY);
+  loadDB();
+  renderRail();
+  renderTemplates();
+  bindInspector();
+  bindCanvas();
+  bindKeys();
+  bindUI();
+  if (fresh) {
+    loadTemplate('price');
+    toast('جاهز — حمّلنا لك قالب «تنبيه عند تغيّر السعر» تجربه', 'info', 5200);
+  }
+  renderAll();
+  syncActiveToggle();
+  renderLog();
+  applyView();
+  if (!fresh) zoomFit();
+  syncTimers();
+  handleUrlRun();
+  window.__kiraflow = { state, runWorkflow, loadTemplate, addNode, addEdge, saveNow };
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>
