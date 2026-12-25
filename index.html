@@ -2291,6 +2291,8 @@ function boot() {
   }
   renderAll();
   syncActiveToggle();
+  const wf0 = current();
+  if (wf0 && wf0.nodes.length && !state.sel) select(wf0.nodes[0].id);
   renderLog();
   applyView();
   if (!fresh) zoomFit();
